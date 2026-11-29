@@ -9,11 +9,10 @@ import com.pecucore.system.core.extensao.desempenho.IndicadorDesempenhoContrato;
 import com.pecucore.system.core.extensao.sanitario.PoliticaRestricaoSanitaria;
 import com.pecucore.system.core.extensao.sanitario.PoliticaRestricaoSanitariaContrato;
 import com.pecucore.system.core.service.calculo.CalculadoraVariacaoPeso;
-import com.pecucore.system.core.service.vacinacao.VacinaService;
-import com.pecucore.system.core.service.vacinacao.VacinacaoConsultaService;
 import com.pecucore.system.equinos.service.agrupamento.AgrupamentoEquinos;
 import com.pecucore.system.equinos.service.aplicacao.DescricaoAplicacaoEquinos;
 import com.pecucore.system.equinos.service.desempenho.IndicadorDesempenhoEquinos;
+import com.pecucore.system.equinos.service.sanidade.ExigenciaTransitoService;
 import com.pecucore.system.equinos.service.sanidade.RestricaoSanitariaEquinos;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -56,10 +55,8 @@ class PontosFlexiveisEquinosTest {
 
         @Override
         protected PoliticaRestricaoSanitaria criarPolitica() {
-            // Sem vacinas/exames exigidos cadastrados: os mocks devolvem listas vazias.
             RestricaoSanitariaEquinos politica = new RestricaoSanitariaEquinos();
-            ReflectionTestUtils.setField(politica, "vacinaService", mock(VacinaService.class));
-            ReflectionTestUtils.setField(politica, "vacinacaoConsultaService", mock(VacinacaoConsultaService.class));
+            ReflectionTestUtils.setField(politica, "exigenciaTransitoService", mock(ExigenciaTransitoService.class));
             return politica;
         }
     }

@@ -7,12 +7,15 @@ import com.pecucore.system.core.extensao.desempenho.Meta;
 import com.pecucore.system.core.model.Animal;
 import com.pecucore.system.core.model.StatusAnimal;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -21,7 +24,13 @@ public class AgrupamentoBovinos implements PoliticaAgrupamento {
 
     private static final List<FaseLote> FASES = Arrays.stream(FinalidadeLote.values()).map(finalidade -> new FaseLote(finalidade.name(), finalidade.getDescricao())).toList();
 
-    private static final Set<FinalidadeLote> FASES_POR_IDADE = EnumSet.of(FinalidadeLote.CRIA, FinalidadeLote.RECRIA, FinalidadeLote.ENGORDA);
+    private static final Map<FinalidadeLote, Meta> METAS_PADRAO = Map.of(
+            FinalidadeLote.CRIA, Meta.minima(0.6),
+            FinalidadeLote.RECRIA, Meta.minima(0.4),
+            FinalidadeLote.CORTE, Meta.minima(0.7)
+    );
+
+    private static final Set<FinalidadeLote> FASES_POR_IDADE = EnumSet.of(FinalidadeLote.CRIA, FinalidadeLote.RECRIA, FinalidadeLote.CORTE);
 
     private static final int IDADE_MAXIMA_CRIA_MESES = 8;
     private static final int IDADE_MAXIMA_RECRIA_MESES = 18;
@@ -29,16 +38,18 @@ public class AgrupamentoBovinos implements PoliticaAgrupamento {
     private static final Set<StatusAnimal> SAIDAS =
             EnumSet.of(StatusAnimal.VENDIDO, StatusAnimal.OBITO, StatusAnimal.ABATIDO);
 
+    @Autowired
+    private Clock clock;
+
 
     @Override
     public List<FaseLote> getFases() {
         return FASES;
     }
 
-    /** Bovinos não têm meta padrão no código: as metas por fase são cadastradas pelo administrador. */
     @Override
     public Optional<Meta> getMetaDaFase(String codigoFase) {
-        return Optional.empty();
+        return FinalidadeLote.deCodigo(codigoFase).map(METAS_PADRAO::get);
     }
 
     @Override
@@ -47,7 +58,7 @@ public class AgrupamentoBovinos implements PoliticaAgrupamento {
             return Optional.empty();
         }
 
-        return animal.getIdadeMeses(LocalDate.now())
+        return animal.getIdadeMeses(LocalDate.now(clock))
                 .map(idadeMeses -> definirFasePorIdade(idadeMeses).name());
     }
 
@@ -70,6 +81,6 @@ public class AgrupamentoBovinos implements PoliticaAgrupamento {
             return FinalidadeLote.RECRIA;
         }
 
-        return FinalidadeLote.ENGORDA;
+        return FinalidadeLote.CORTE;
     }
 }

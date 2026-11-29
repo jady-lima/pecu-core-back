@@ -1,13 +1,12 @@
-package com.pecucore.system.bovinos.service.alerta.verificador;
+package com.pecucore.system.core.service.alerta.verificador;
 
-import com.pecucore.system.bovinos.model.TipoAlertaBovinos;
-import com.pecucore.system.core.service.sanidade.CarenciaService;
-import com.pecucore.system.core.model.Animal;
-import com.pecucore.system.core.extensao.alerta.TipoAlerta;
 import com.pecucore.system.core.extensao.alerta.GatilhoAlerta;
-import com.pecucore.system.core.service.alerta.verificador.FormatadorAlerta;
 import com.pecucore.system.core.extensao.alerta.OcorrenciaAlerta;
+import com.pecucore.system.core.extensao.alerta.TipoAlerta;
 import com.pecucore.system.core.extensao.alerta.VerificadorAlerta;
+import com.pecucore.system.core.model.Animal;
+import com.pecucore.system.core.model.TipoAlertaNucleo;
+import com.pecucore.system.core.service.sanidade.CarenciaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -22,7 +21,7 @@ public class VerificadorPeriodoCarencia implements VerificadorAlerta {
 
     @Override
     public TipoAlerta getTipo() {
-        return TipoAlertaBovinos.PERIODO_CARENCIA;
+        return TipoAlertaNucleo.PERIODO_CARENCIA;
     }
 
     @Override

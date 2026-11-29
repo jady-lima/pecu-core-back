@@ -6,7 +6,6 @@ import java.util.Optional;
 public enum FinalidadeLote {
     CRIA("Cria"),
     RECRIA("Recria"),
-    ENGORDA("Engorda"),
     CORTE("Corte"),
     REPRODUCAO("Reprodução"),
     QUARENTENA("Quarentena"),

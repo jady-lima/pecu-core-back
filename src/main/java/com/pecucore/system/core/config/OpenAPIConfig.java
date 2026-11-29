@@ -19,6 +19,8 @@ import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.util.Map;
+
 @Configuration
 @OpenAPIDefinition(
         info = @Info(
@@ -38,6 +40,7 @@ public class OpenAPIConfig {
     static final String DESCRICAO_API = "API do AgroCore, framework para gestão e acompanhamento de rebanhos.";
 
     private static final String SCHEMA_ERRO = "#/components/schemas/ErroResponseDTO";
+    private static final String CAMPO_IDENTIFICADOR = "brinco";
 
     @Bean
     public OpenApiCustomizer descricaoAplicacaoAtiva(DescricaoAplicacao descricaoAplicacao) {
@@ -45,6 +48,34 @@ public class OpenAPIConfig {
                 DESCRICAO_API + " Aplicação ativa: " + descricaoAplicacao.getNomeSistema()
                         + " (" + descricaoAplicacao.getEspecie() + ")."
         );
+    }
+
+    @Bean
+    public OpenApiCustomizer identificadorDoAnimal(DescricaoAplicacao descricaoAplicacao) {
+        String descricao = "Número de identificação do animal (" + descricaoAplicacao.getNomeIdentificador() + ")";
+
+        return openApi -> {
+            if (openApi.getPaths() != null) {
+                openApi.getPaths().values().forEach(caminho -> caminho.readOperations().stream()
+                        .filter(operacao -> operacao.getParameters() != null)
+                        .flatMap(operacao -> operacao.getParameters().stream())
+                        .filter(parametro -> CAMPO_IDENTIFICADOR.equals(parametro.getName()))
+                        .forEach(parametro -> parametro.setDescription(descricao)));
+            }
+
+            if (openApi.getComponents() != null && openApi.getComponents().getSchemas() != null) {
+                openApi.getComponents().getSchemas().values()
+                        .forEach(schema -> descreverIdentificador(schema, descricao));
+            }
+        };
+    }
+
+    private void descreverIdentificador(Schema<?> schema, String descricao) {
+        Map<String, Schema> propriedades = schema.getProperties();
+
+        if (propriedades != null && propriedades.containsKey(CAMPO_IDENTIFICADOR)) {
+            propriedades.get(CAMPO_IDENTIFICADOR).setDescription(descricao);
+        }
     }
 
     @Bean

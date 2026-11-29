@@ -32,4 +32,10 @@ public abstract class DescricaoAplicacaoContrato {
     public void especiePreenchida() {
         assertFalse(descricao.getEspecie() == null || descricao.getEspecie().isBlank());
     }
+
+    @Test
+    @DisplayName("Nome do identificador do animal está preenchido (mensagens, Swagger e análise de IA)")
+    public void nomeIdentificadorPreenchido() {
+        assertFalse(descricao.getNomeIdentificador() == null || descricao.getNomeIdentificador().isBlank());
+    }
 }

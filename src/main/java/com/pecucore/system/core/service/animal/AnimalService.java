@@ -12,6 +12,7 @@ import com.pecucore.system.core.exception.ConflitoNegocioException;
 import com.pecucore.system.core.exception.RecursoNaoEncontradoException;
 import com.pecucore.system.core.exception.RegraNegocioException;
 import com.pecucore.system.core.extensao.agrupamento.PoliticaAgrupamento;
+import com.pecucore.system.core.extensao.aplicacao.DescricaoAplicacao;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
@@ -50,6 +51,9 @@ public class AnimalService {
     @Autowired
     private PoliticaAgrupamento politicaAgrupamento;
 
+    @Autowired
+    private DescricaoAplicacao descricaoAplicacao;
+
     @Transactional
     public Animal createAnimal(
             AnimalRequestDTO dados,
@@ -58,7 +62,7 @@ public class AnimalService {
 
         if (animalRepository.existsByBrinco(dados.brinco())) {
             throw new ConflitoNegocioException(
-                    "Já existe um animal com este brinco"
+                    "Já existe um animal com este " + descricaoAplicacao.getNomeIdentificador()
             );
         }
 
@@ -116,7 +120,7 @@ public class AnimalService {
         )) {
 
             throw new ConflitoNegocioException(
-                    "Já existe outro animal com este brinco"
+                    "Já existe outro animal com este " + descricaoAplicacao.getNomeIdentificador()
             );
         }
 

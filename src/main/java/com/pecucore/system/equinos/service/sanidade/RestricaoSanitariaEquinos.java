@@ -7,6 +7,7 @@ import com.pecucore.system.core.model.Vacina;
 import com.pecucore.system.core.model.Vacinacao;
 import com.pecucore.system.core.service.vacinacao.VacinaService;
 import com.pecucore.system.core.service.vacinacao.VacinacaoConsultaService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -19,29 +20,17 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/**
- * Restrições sanitárias dos equinos para a venda (status VENDIDO):
- * - carência vigente de vacina ou medicamento, como nos bovinos;
- * - vacinas e exames marcados como exigidos para o trânsito (Vacina.exigidaParaTransito, ex.: exame de AIE):
- *   de cada um, o animal precisa ter um registro em dia. A validade é o intervalo cadastrado na vacina
- *   (ex.: AIE = 60 dias a partir da coleta).
- * Quais exames são exigidos varia por estado e muda com o tempo (ex.: mormo, após a Portaria MAPA nº 593/2023);
- * por isso a lista é cadastrada pelo usuário, e não fixada aqui.
- * Limitação: o sistema não registra o resultado do exame; só exames negativos devem ser lançados.
- */
 @Component
 public class RestricaoSanitariaEquinos implements PoliticaRestricaoSanitaria {
 
     private static final Set<StatusAnimal> STATUS_BLOQUEADOS = EnumSet.of(StatusAnimal.VENDIDO);
     private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-    private final VacinaService vacinaService;
-    private final VacinacaoConsultaService vacinacaoConsultaService;
+    @Autowired
+    private VacinaService vacinaService;
 
-    public RestricaoSanitariaEquinos(VacinaService vacinaService, VacinacaoConsultaService vacinacaoConsultaService) {
-        this.vacinaService = vacinaService;
-        this.vacinacaoConsultaService = vacinacaoConsultaService;
-    }
+    @Autowired
+    private VacinacaoConsultaService vacinacaoConsultaService;
 
     @Override
     public LocalDate calcularFimCarencia(LocalDate dataAplicacao, int carenciaDias) {

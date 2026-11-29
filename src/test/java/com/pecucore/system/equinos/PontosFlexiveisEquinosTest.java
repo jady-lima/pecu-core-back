@@ -8,31 +8,33 @@ import com.pecucore.system.core.extensao.desempenho.IndicadorDesempenho;
 import com.pecucore.system.core.extensao.desempenho.IndicadorDesempenhoContrato;
 import com.pecucore.system.core.extensao.sanitario.PoliticaRestricaoSanitaria;
 import com.pecucore.system.core.extensao.sanitario.PoliticaRestricaoSanitariaContrato;
+import com.pecucore.system.core.service.calculo.CalculadoraVariacaoPeso;
 import com.pecucore.system.core.service.vacinacao.VacinaService;
 import com.pecucore.system.core.service.vacinacao.VacinacaoConsultaService;
 import com.pecucore.system.equinos.service.agrupamento.AgrupamentoEquinos;
 import com.pecucore.system.equinos.service.aplicacao.DescricaoAplicacaoEquinos;
-import com.pecucore.system.equinos.service.desempenho.IndicadorPesoEquinos;
+import com.pecucore.system.equinos.service.desempenho.IndicadorDesempenhoEquinos;
 import com.pecucore.system.equinos.service.sanidade.RestricaoSanitariaEquinos;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import java.time.Clock;
 
 import static org.mockito.Mockito.mock;
 
-/**
- * A aplicação equinos cumpre o contrato de cada ponto flexível do núcleo.
- * Os testes estão nos contratos (core/extensao/...); aqui só se informa qual é a implementação.
- */
 @DisplayName("Equinos cumprem os contratos dos pontos flexíveis do núcleo")
 class PontosFlexiveisEquinosTest {
 
     @Nested
-    @DisplayName("IndicadorDesempenho: IndicadorPesoEquinos")
+    @DisplayName("IndicadorDesempenho: IndicadorDesempenhoEquinos")
     class Indicador extends IndicadorDesempenhoContrato {
 
         @Override
         protected IndicadorDesempenho criarIndicador() {
-            return new IndicadorPesoEquinos();
+            IndicadorDesempenhoEquinos indicador = new IndicadorDesempenhoEquinos();
+            ReflectionTestUtils.setField(indicador, "calculadoraVariacaoPeso", new CalculadoraVariacaoPeso());
+            return indicador;
         }
     }
 
@@ -42,7 +44,9 @@ class PontosFlexiveisEquinosTest {
 
         @Override
         protected PoliticaAgrupamento criarPolitica() {
-            return new AgrupamentoEquinos();
+            AgrupamentoEquinos politica = new AgrupamentoEquinos();
+            ReflectionTestUtils.setField(politica, "clock", Clock.systemDefaultZone());
+            return politica;
         }
     }
 
@@ -53,7 +57,10 @@ class PontosFlexiveisEquinosTest {
         @Override
         protected PoliticaRestricaoSanitaria criarPolitica() {
             // Sem vacinas/exames exigidos cadastrados: os mocks devolvem listas vazias.
-            return new RestricaoSanitariaEquinos(mock(VacinaService.class), mock(VacinacaoConsultaService.class));
+            RestricaoSanitariaEquinos politica = new RestricaoSanitariaEquinos();
+            ReflectionTestUtils.setField(politica, "vacinaService", mock(VacinaService.class));
+            ReflectionTestUtils.setField(politica, "vacinacaoConsultaService", mock(VacinacaoConsultaService.class));
+            return politica;
         }
     }
 

@@ -11,6 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -33,15 +34,15 @@ class RestricaoSanitariaEquinosTest {
     @Mock
     private VacinacaoConsultaService vacinacaoConsultaService;
 
+    @InjectMocks
     private RestricaoSanitariaEquinos restricao;
+
     private Animal animal;
     private Vacina exameAie;
     private Vacina exameMormo;
 
     @BeforeEach
     void setUp() {
-        restricao = new RestricaoSanitariaEquinos(vacinaService, vacinacaoConsultaService);
-
         animal = mock(Animal.class);
         lenient().when(animal.getId()).thenReturn(ANIMAL_ID);
 

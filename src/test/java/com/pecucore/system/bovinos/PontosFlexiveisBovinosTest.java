@@ -2,7 +2,7 @@ package com.pecucore.system.bovinos;
 
 import com.pecucore.system.bovinos.service.agrupamento.AgrupamentoBovinos;
 import com.pecucore.system.bovinos.service.aplicacao.DescricaoAplicacaoBovinos;
-import com.pecucore.system.bovinos.service.desempenho.GmdService;
+import com.pecucore.system.bovinos.service.desempenho.IndicadorDesempenhoBovinos;
 import com.pecucore.system.bovinos.service.sanidade.RestricaoSanitariaBovinos;
 import com.pecucore.system.core.extensao.agrupamento.PoliticaAgrupamento;
 import com.pecucore.system.core.extensao.agrupamento.PoliticaAgrupamentoContrato;
@@ -12,8 +12,12 @@ import com.pecucore.system.core.extensao.desempenho.IndicadorDesempenho;
 import com.pecucore.system.core.extensao.desempenho.IndicadorDesempenhoContrato;
 import com.pecucore.system.core.extensao.sanitario.PoliticaRestricaoSanitaria;
 import com.pecucore.system.core.extensao.sanitario.PoliticaRestricaoSanitariaContrato;
+import com.pecucore.system.core.service.calculo.CalculadoraVariacaoPeso;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import java.time.Clock;
 
 /**
  * A aplicação bovinos cumpre o contrato de cada ponto flexível do núcleo.
@@ -23,12 +27,14 @@ import org.junit.jupiter.api.Nested;
 class PontosFlexiveisBovinosTest {
 
     @Nested
-    @DisplayName("IndicadorDesempenho: GmdService")
+    @DisplayName("IndicadorDesempenho: IndicadorDesempenhoBovinos")
     class Indicador extends IndicadorDesempenhoContrato {
 
         @Override
         protected IndicadorDesempenho criarIndicador() {
-            return new GmdService();
+            IndicadorDesempenhoBovinos indicador = new IndicadorDesempenhoBovinos();
+            ReflectionTestUtils.setField(indicador, "calculadoraVariacaoPeso", new CalculadoraVariacaoPeso());
+            return indicador;
         }
     }
 
@@ -38,7 +44,9 @@ class PontosFlexiveisBovinosTest {
 
         @Override
         protected PoliticaAgrupamento criarPolitica() {
-            return new AgrupamentoBovinos();
+            AgrupamentoBovinos politica = new AgrupamentoBovinos();
+            ReflectionTestUtils.setField(politica, "clock", Clock.systemDefaultZone());
+            return politica;
         }
     }
 

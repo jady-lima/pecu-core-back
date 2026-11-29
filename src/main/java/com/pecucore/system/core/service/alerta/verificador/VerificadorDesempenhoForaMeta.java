@@ -1,18 +1,16 @@
-package com.pecucore.system.bovinos.service.alerta.verificador;
+package com.pecucore.system.core.service.alerta.verificador;
 
-import com.pecucore.system.bovinos.model.TipoAlertaBovinos;
+import com.pecucore.system.core.extensao.alerta.GatilhoAlerta;
+import com.pecucore.system.core.extensao.alerta.OcorrenciaAlerta;
+import com.pecucore.system.core.extensao.alerta.TipoAlerta;
+import com.pecucore.system.core.extensao.alerta.VerificadorAlerta;
 import com.pecucore.system.core.extensao.desempenho.IndicadorDesempenho;
 import com.pecucore.system.core.extensao.desempenho.Meta;
-import com.pecucore.system.core.extensao.desempenho.ResultadoMeta;
 import com.pecucore.system.core.model.Animal;
 import com.pecucore.system.core.model.Pesagem;
-import com.pecucore.system.core.extensao.alerta.TipoAlerta;
-import com.pecucore.system.core.service.lote.LoteService;
+import com.pecucore.system.core.model.TipoAlertaNucleo;
 import com.pecucore.system.core.service.alerta.RegraAlertaService;
-import com.pecucore.system.core.extensao.alerta.GatilhoAlerta;
-import com.pecucore.system.core.service.alerta.verificador.FormatadorAlerta;
-import com.pecucore.system.core.extensao.alerta.OcorrenciaAlerta;
-import com.pecucore.system.core.extensao.alerta.VerificadorAlerta;
+import com.pecucore.system.core.service.lote.LoteService;
 import com.pecucore.system.core.service.pesagem.PesagemService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -21,7 +19,7 @@ import java.util.Optional;
 import java.util.Set;
 
 @Component
-public class VerificadorGmdAbaixoMeta implements VerificadorAlerta {
+public class VerificadorDesempenhoForaMeta implements VerificadorAlerta {
 
     @Autowired
     private PesagemService pesagemService;
@@ -37,7 +35,7 @@ public class VerificadorGmdAbaixoMeta implements VerificadorAlerta {
 
     @Override
     public TipoAlerta getTipo() {
-        return TipoAlertaBovinos.GMD_ABAIXO_META;
+        return TipoAlertaNucleo.DESEMPENHO_FORA_META;
     }
 
     @Override
@@ -56,17 +54,25 @@ public class VerificadorGmdAbaixoMeta implements VerificadorAlerta {
 
         Optional<Pesagem> ultima = pesagemService.getUltimaPesagem(animal.getId());
 
-        if (meta.isEmpty() || ultima.isEmpty()) {
+        if (meta.isEmpty() || ultima.isEmpty() || ultima.get().getIndiceDesempenho() == null) {
             return Optional.empty();
         }
 
-        Double gmd = ultima.get().getIndiceDesempenho();
+        Pesagem pesagem = ultima.get();
+        double valor = pesagem.getIndiceDesempenho();
 
-        if (gmd == null || meta.get().avaliar(gmd) != ResultadoMeta.ABAIXO) {
-            return Optional.empty();
-        }
+        return switch (meta.get().avaliar(valor)) {
+            case DENTRO -> Optional.empty();
+            case ABAIXO -> Optional.of(criarOcorrencia(pesagem, valor, "abaixo", "mínimo", meta.get().minimo()));
+            case ACIMA -> Optional.of(criarOcorrencia(pesagem, valor, "acima", "máximo", meta.get().maximo()));
+        };
+    }
 
-        return Optional.of(new OcorrenciaAlerta("pesagem:" + ultima.get().getId(), "GMD abaixo da meta: o animal ganhou " + formatar(gmd) + ", abaixo da meta de " + formatar(meta.get().minimo()) + "."));
+    private OcorrenciaAlerta criarOcorrencia(Pesagem pesagem, double valor, String posicao, String limite, double valorLimite) {
+        String mensagem = indicadorDesempenho.getNome() + " " + posicao + " da meta: o animal registrou " + formatar(valor)
+                + ", " + posicao + " do " + limite + " de " + formatar(valorLimite) + ".";
+
+        return new OcorrenciaAlerta("pesagem:" + pesagem.getId(), mensagem);
     }
 
     private String formatar(double valor) {

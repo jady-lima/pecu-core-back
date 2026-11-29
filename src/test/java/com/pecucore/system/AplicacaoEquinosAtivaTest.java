@@ -2,7 +2,7 @@ package com.pecucore.system;
 
 import com.pecucore.system.bovinos.BovinosConfig;
 import com.pecucore.system.bovinos.service.agrupamento.AgrupamentoBovinos;
-import com.pecucore.system.bovinos.service.desempenho.GmdService;
+import com.pecucore.system.bovinos.service.desempenho.IndicadorDesempenhoBovinos;
 import com.pecucore.system.core.dto.meta.MetaFaseRequestDTO;
 import com.pecucore.system.core.exception.RegraNegocioException;
 import com.pecucore.system.core.extensao.agrupamento.FaseLote;
@@ -87,7 +87,7 @@ class AplicacaoEquinosAtivaTest {
     @DisplayName("Nenhum componente dos bovinos é carregado")
     void bovinosDesligados() {
         assertTrue(contexto.getBeansOfType(BovinosConfig.class).isEmpty());
-        assertTrue(contexto.getBeansOfType(GmdService.class).isEmpty());
+        assertTrue(contexto.getBeansOfType(IndicadorDesempenhoBovinos.class).isEmpty());
         assertTrue(contexto.getBeansOfType(AgrupamentoBovinos.class).isEmpty());
     }
 

@@ -19,7 +19,7 @@ import com.pecucore.system.core.service.lote.LoteService;
 import com.pecucore.system.core.service.lote.MetaFaseService;
 import com.pecucore.system.equinos.EquinosConfig;
 import com.pecucore.system.equinos.service.agrupamento.AgrupamentoEquinos;
-import com.pecucore.system.equinos.service.desempenho.IndicadorPesoEquinos;
+import com.pecucore.system.equinos.service.desempenho.IndicadorDesempenhoEquinos;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,10 +32,6 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Sobe o sistema inteiro com agrocore.aplicacao=bovinos (banco H2 próprio) e verifica que o núcleo
- * usa as regras dos bovinos, sem nenhum componente dos equinos.
- */
 @SpringBootTest(properties = {
         "agrocore.aplicacao=bovinos",
         "spring.datasource.url=jdbc:h2:mem:agrocore-bovinos;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1"
@@ -81,7 +77,7 @@ class AplicacaoBovinosAtivaTest {
     @DisplayName("Nenhum componente dos equinos é carregado")
     void equinosDesligados() {
         assertTrue(contexto.getBeansOfType(EquinosConfig.class).isEmpty());
-        assertTrue(contexto.getBeansOfType(IndicadorPesoEquinos.class).isEmpty());
+        assertTrue(contexto.getBeansOfType(IndicadorDesempenhoEquinos.class).isEmpty());
         assertTrue(contexto.getBeansOfType(AgrupamentoEquinos.class).isEmpty());
     }
 

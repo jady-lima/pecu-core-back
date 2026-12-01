@@ -8,6 +8,7 @@ public class DescricaoAplicacaoEquinos implements DescricaoAplicacao {
 
     private static final String NOME_SISTEMA = "EquiCore";
     private static final String ESPECIE = "equinos";
+    private static final String NOME_IDENTIFICADOR = "microchip";
 
     @Override
     public String getNomeSistema() {
@@ -17,5 +18,10 @@ public class DescricaoAplicacaoEquinos implements DescricaoAplicacao {
     @Override
     public String getEspecie() {
         return ESPECIE;
+    }
+
+    @Override
+    public String getNomeIdentificador() {
+        return NOME_IDENTIFICADOR;
     }
 }

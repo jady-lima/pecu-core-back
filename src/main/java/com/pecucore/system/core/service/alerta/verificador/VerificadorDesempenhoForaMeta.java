@@ -49,8 +49,9 @@ public class VerificadorDesempenhoForaMeta implements VerificadorAlerta {
             return Optional.empty();
         }
 
-        Optional<Meta> meta = loteService.getMetaDesempenho(animal.getLote())
-                .or(() -> regraAlertaService.getParametroAtivo(animal, getTipo()).map(Meta::minima));
+        Optional<Meta> meta = loteService.getMetaCadastrada(animal.getLote())
+                .or(() -> regraAlertaService.getParametroAtivo(animal, getTipo()).map(Meta::minima))
+                .or(() -> loteService.getMetaPadrao(animal.getLote()));
 
         Optional<Pesagem> ultima = pesagemService.getUltimaPesagem(animal.getId());
 

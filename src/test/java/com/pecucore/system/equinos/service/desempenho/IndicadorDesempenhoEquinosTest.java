@@ -2,21 +2,29 @@ package com.pecucore.system.equinos.service.desempenho;
 
 import com.pecucore.system.core.extensao.desempenho.Meta;
 import com.pecucore.system.core.model.Pesagem;
+import com.pecucore.system.core.service.calculo.CalculadoraVariacaoPeso;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@DisplayName("IndicadorPesoEquinos: variação de peso e ranking por proximidade da meta")
-class IndicadorPesoEquinosTest {
+@DisplayName("IndicadorDesempenhoEquinos: variação de peso e ranking por proximidade da meta")
+class IndicadorDesempenhoEquinosTest {
 
     private static final double DELTA = 1e-9;
     private static final Meta MANUTENCAO = Meta.faixa(-0.1, 0.1);
 
-    private final IndicadorPesoEquinos indicador = new IndicadorPesoEquinos();
+    private final IndicadorDesempenhoEquinos indicador = new IndicadorDesempenhoEquinos();
+
+    @BeforeEach
+    void setUp() {
+        ReflectionTestUtils.setField(indicador, "calculadoraVariacaoPeso", new CalculadoraVariacaoPeso());
+    }
 
     private static Pesagem pesagem(LocalDate data, double pesoKg) {
         Pesagem pesagem = new Pesagem();

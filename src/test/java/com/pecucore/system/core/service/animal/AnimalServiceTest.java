@@ -6,6 +6,7 @@ import com.pecucore.system.core.evento.PesoAnimalAlteradoEvento;
 import com.pecucore.system.core.exception.ConflitoNegocioException;
 import com.pecucore.system.core.exception.RegraNegocioException;
 import com.pecucore.system.core.extensao.agrupamento.PoliticaAgrupamento;
+import com.pecucore.system.core.extensao.aplicacao.DescricaoAplicacao;
 
 import com.pecucore.system.core.model.Animal;
 import com.pecucore.system.core.model.Lote;
@@ -64,6 +65,9 @@ class AnimalServiceTest {
 
     @Mock
     private PoliticaAgrupamento politicaAgrupamento;
+
+    @Mock
+    private DescricaoAplicacao descricaoAplicacao;
 
     @InjectMocks
     private AnimalService animalService;

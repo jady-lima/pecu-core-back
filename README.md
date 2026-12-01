@@ -26,8 +26,9 @@ Algumas mensagens de erro no console **são esperadas**:
 | Framework de ponta a ponta | 14 | `AplicacaoBovinosAtivaTest`, `AplicacaoEquinosAtivaTest`, `AplicacaoSemImplementacaoTest`, `SystemApplicationTests` | O sistema inteiro sobe com bovinos ou com equinos, escolhidos pela propriedade `agrocore.aplicacao`, e informa ao front a aplicação ativa (`GET /aplicacao`); uma aplicação sem implementações é barrada na inicialização |
 | Arquitetura e convenções | 16 | `ArquiteturaPacotesTest`, `ContratosPontosFlexiveisTest`, `ContratoApiTest`, `ConvencaoNomesTest`, `DocumentacaoApiTest` | O núcleo não conhece as aplicações, e as aplicações não se conhecem; todo ponto flexível tem contrato, e toda aplicação o cumpre; a API só devolve DTOs e está documentada; os nomes seguem a convenção do grupo |
 | Contratos dos pontos flexíveis | 48 | `PontosFlexiveisBovinosTest`, `PontosFlexiveisEquinosTest` (herdam de `core/extensao/**/*Contrato`) | Cada implementação respeita o que o núcleo supõe dela |
-| Regras do núcleo | 95 | `core/service/**`, `MetaTest` | Desempenho e meta em faixa, ranking, carência e restrições sanitárias, lote e metas por fase, animal, vacinas, cálculos estatísticos |
-| Regras dos equinos | 18 | `equinos/service/**` | Metas padrão com fonte, fase pela idade, ranking por proximidade da faixa, exames exigidos na venda |
+| Regras do núcleo | 115 | `core/service/**`, `MetaTest` | Desempenho e meta em faixa, ranking, carência e restrições sanitárias, lote e metas por fase, animal, vacinas, cálculos estatísticos e de variação de peso, alertas de desempenho fora da meta e de carência |
+| Regras dos equinos | 21 | `equinos/service/**` | Metas padrão com fonte, fase pela idade, ranking por proximidade da faixa, exames exigidos na venda e alerta de trânsito pendente |
+| Regras dos bovinos | 8 | `bovinos/service/**` | Metas padrão, fases (engorda unida a corte), fase pela idade e saídas do rebanho |
 | Infraestrutura | 33 | `core/config/**`, `core/exception/**`, `core/ia/**` | Segurança, formato padrão de erro, configuração e integração com a IA (sem acessar a rede) |
 
 ## Arquitetura

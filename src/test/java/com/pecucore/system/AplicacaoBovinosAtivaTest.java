@@ -17,6 +17,8 @@ import com.pecucore.system.core.model.StatusAnimal;
 import com.pecucore.system.core.service.animal.AnimalService;
 import com.pecucore.system.core.service.lote.LoteService;
 import com.pecucore.system.core.service.lote.MetaFaseService;
+import com.pecucore.system.core.controller.AplicacaoController;
+import com.pecucore.system.core.dto.aplicacao.AplicacaoResponseDTO;
 import com.pecucore.system.equinos.EquinosConfig;
 import com.pecucore.system.equinos.service.agrupamento.AgrupamentoEquinos;
 import com.pecucore.system.equinos.service.desempenho.IndicadorDesempenhoEquinos;
@@ -42,6 +44,9 @@ class AplicacaoBovinosAtivaTest {
 
     @Autowired
     private ApplicationContext contexto;
+
+    @Autowired
+    private AplicacaoController aplicacaoController;
 
     @Autowired
     private IndicadorDesempenho indicadorDesempenho;
@@ -108,5 +113,13 @@ class AplicacaoBovinosAtivaTest {
     void faseDosEquinosRecusada() {
         assertThrows(RegraNegocioException.class,
                 () -> metaFaseService.createMetaFase(new MetaFaseRequestDTO("POTRO", 0.5, 0.9)));
+    }
+
+    @Test
+    @DisplayName("GET /aplicacao informa ao front os nomes dos bovinos (PecuCore, brinco, GMD)")
+    void endpointAplicacaoDosBovinos() {
+        assertEquals(
+                new AplicacaoResponseDTO("BOVINOS", "PecuCore", "bovinos de corte", "brinco", "GMD", "kg/dia"),
+                aplicacaoController.getAplicacao().getBody());
     }
 }

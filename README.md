@@ -11,7 +11,7 @@ Requisito: **Java 21**. Não é preciso PostgreSQL nem `.env`: os testes usam ba
 mvnw.cmd clean test      # Windows
 ```
 
-Resultado esperado: `Tests run: 255, Failures: 0, Errors: 0, Skipped: 0`.
+Resultado esperado: `Tests run: 256, Failures: 0, Errors: 0, Skipped: 0`.
 
 Os testes estão organizados por requisito: cada classe tem um `@DisplayName`, e cada grupo `@Nested` começa com "Requisito: ...". Para ver a árvore de requisitos, rode os testes pela IDE (no IntelliJ: botão direito em `src/test/java` → *Run Tests*).
 
@@ -23,7 +23,7 @@ Algumas mensagens de erro no console **são esperadas**:
 
 | Grupo | Testes | Classes | O que provam |
 |---|---|---|---|
-| Framework de ponta a ponta | 14 | `AplicacaoBovinosAtivaTest`, `AplicacaoEquinosAtivaTest`, `AplicacaoSemImplementacaoTest`, `SystemApplicationTests` | O sistema inteiro sobe com bovinos ou com equinos, escolhidos pela propriedade `agrocore.aplicacao`, e informa ao front a aplicação ativa (`GET /aplicacao`); uma aplicação sem implementações é barrada na inicialização |
+| Framework de ponta a ponta | 15 | `AplicacaoBovinosAtivaTest`, `AplicacaoEquinosAtivaTest`, `AplicacaoSemImplementacaoTest`, `SystemApplicationTests` | O sistema inteiro sobe com bovinos ou com equinos, escolhidos pela propriedade `agrocore.aplicacao`, e informa ao front a aplicação ativa (`GET /aplicacao`) e a meta padrão de cada fase (`GET /lotes/fases`); uma aplicação sem implementações é barrada na inicialização |
 | Arquitetura e convenções | 16 | `ArquiteturaPacotesTest`, `ContratosPontosFlexiveisTest`, `ContratoApiTest`, `ConvencaoNomesTest`, `DocumentacaoApiTest` | O núcleo não conhece as aplicações, e as aplicações não se conhecem; todo ponto flexível tem contrato, e toda aplicação o cumpre; a API só devolve DTOs e está documentada; os nomes seguem a convenção do grupo |
 | Contratos dos pontos flexíveis | 48 | `PontosFlexiveisBovinosTest`, `PontosFlexiveisEquinosTest` (herdam de `core/extensao/**/*Contrato`) | Cada implementação respeita o que o núcleo supõe dela |
 | Regras do núcleo | 115 | `core/service/**`, `MetaTest` | Desempenho e meta em faixa, ranking, carência e restrições sanitárias, lote e metas por fase, animal, vacinas, cálculos estatísticos e de variação de peso, alertas de desempenho fora da meta e de carência |

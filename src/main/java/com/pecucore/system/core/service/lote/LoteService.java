@@ -215,6 +215,10 @@ public class LoteService {
         return politicaAgrupamento.getMetaDaFase(lote.getFinalidade());
     }
 
+    public Optional<Meta> getMetaPadraoByFase(String fase) {
+        return politicaAgrupamento.getMetaDaFase(fase);
+    }
+
     private Meta montarMeta(Double minimo, Double maximo) {
         try {
             return new Meta(minimo, maximo);

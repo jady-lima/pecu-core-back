@@ -87,13 +87,13 @@ public class LoteController {
     }
 
     @GetMapping("/fases")
-    @Operation(summary = "Listar as fases aceitas como finalidade do lote")
+    @Operation(summary = "Listar as fases aceitas como finalidade do lote, com a meta padrão de cada uma")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Fases listadas com sucesso")
     })
     public ResponseEntity<List<FaseLoteResponseDTO>> getAllFasesLote() {
         List<FaseLoteResponseDTO> fases = loteService.getAllFasesLote().stream()
-                .map(FaseLoteResponseDTO::new)
+                .map(fase -> new FaseLoteResponseDTO(fase, loteService.getMetaPadraoByFase(fase.codigo())))
                 .toList();
 
         return ResponseEntity.ok(fases);

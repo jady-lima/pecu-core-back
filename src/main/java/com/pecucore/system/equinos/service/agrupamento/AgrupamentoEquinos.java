@@ -6,8 +6,10 @@ import com.pecucore.system.core.extensao.desempenho.Meta;
 import com.pecucore.system.core.model.Animal;
 import com.pecucore.system.core.model.StatusAnimal;
 import com.pecucore.system.equinos.model.FaseEquinos;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.EnumSet;
@@ -52,6 +54,9 @@ public class AgrupamentoEquinos implements PoliticaAgrupamento {
     /** Escopo desta aplicação: abate não é uma saída prevista para equinos. */
     private static final Set<StatusAnimal> SAIDAS = EnumSet.of(StatusAnimal.VENDIDO, StatusAnimal.OBITO);
 
+    @Autowired
+    private Clock clock;
+
     @Override
     public List<FaseLote> getFases() {
         return FASES;
@@ -68,7 +73,7 @@ public class AgrupamentoEquinos implements PoliticaAgrupamento {
             return Optional.empty();
         }
 
-        return animal.getIdadeMeses(LocalDate.now())
+        return animal.getIdadeMeses(LocalDate.now(clock))
                 .map(idadeMeses -> definirFasePorIdade(idadeMeses).name());
     }
 

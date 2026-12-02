@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -34,13 +35,19 @@ class RestricaoSanitariaEquinosTest {
     private VacinacaoConsultaService vacinacaoConsultaService;
 
     private RestricaoSanitariaEquinos restricao;
+
     private Animal animal;
     private Vacina exameAie;
     private Vacina exameMormo;
 
     @BeforeEach
     void setUp() {
-        restricao = new RestricaoSanitariaEquinos(vacinaService, vacinacaoConsultaService);
+        ExigenciaTransitoService exigenciaTransitoService = new ExigenciaTransitoService();
+        ReflectionTestUtils.setField(exigenciaTransitoService, "vacinaService", vacinaService);
+        ReflectionTestUtils.setField(exigenciaTransitoService, "vacinacaoConsultaService", vacinacaoConsultaService);
+
+        restricao = new RestricaoSanitariaEquinos();
+        ReflectionTestUtils.setField(restricao, "exigenciaTransitoService", exigenciaTransitoService);
 
         animal = mock(Animal.class);
         lenient().when(animal.getId()).thenReturn(ANIMAL_ID);

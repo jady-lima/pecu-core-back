@@ -188,6 +188,10 @@ public class LoteService {
     }
 
     public Optional<Meta> getMetaDesempenho(Lote lote) {
+        return getMetaCadastrada(lote).or(() -> getMetaPadrao(lote));
+    }
+
+    public Optional<Meta> getMetaCadastrada(Lote lote) {
         if (lote == null) {
             return Optional.empty();
         }
@@ -200,8 +204,15 @@ public class LoteService {
             return Optional.empty();
         }
 
-        return metaFaseService.getMetaByFase(lote.getFinalidade())
-                .or(() -> politicaAgrupamento.getMetaDaFase(lote.getFinalidade()));
+        return metaFaseService.getMetaByFase(lote.getFinalidade());
+    }
+
+    public Optional<Meta> getMetaPadrao(Lote lote) {
+        if (lote == null || lote.getFinalidade() == null) {
+            return Optional.empty();
+        }
+
+        return politicaAgrupamento.getMetaDaFase(lote.getFinalidade());
     }
 
     private Meta montarMeta(Double minimo, Double maximo) {

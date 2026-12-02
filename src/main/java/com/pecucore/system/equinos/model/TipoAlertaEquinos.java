@@ -1,4 +1,4 @@
-package com.pecucore.system.bovinos.model;
+package com.pecucore.system.equinos.model;
 
 import com.pecucore.system.core.extensao.alerta.TipoAlerta;
 import com.pecucore.system.core.model.SeveridadeAlerta;
@@ -6,16 +6,13 @@ import com.pecucore.system.core.model.UnidadeParametro;
 
 import java.util.Optional;
 
-public enum TipoAlertaBovinos implements TipoAlerta {
-    GMD_ABAIXO_META(SeveridadeAlerta.ALTA, UnidadeParametro.INDICE_DESEMPENHO),
-    PERIODO_CARENCIA(SeveridadeAlerta.MEDIA, UnidadeParametro.NENHUM);
+public enum TipoAlertaEquinos implements TipoAlerta {
+    EXIGENCIA_TRANSITO_PENDENTE(SeveridadeAlerta.ALTA);
 
     private final SeveridadeAlerta severidade;
-    private final UnidadeParametro unidadeParametro;
 
-    TipoAlertaBovinos(SeveridadeAlerta severidade, UnidadeParametro unidadeParametro) {
+    TipoAlertaEquinos(SeveridadeAlerta severidade) {
         this.severidade = severidade;
-        this.unidadeParametro = unidadeParametro;
     }
 
     @Override
@@ -35,7 +32,7 @@ public enum TipoAlertaBovinos implements TipoAlerta {
 
     @Override
     public UnidadeParametro getUnidadeParametro() {
-        return unidadeParametro;
+        return UnidadeParametro.NENHUM;
     }
 
     @Override

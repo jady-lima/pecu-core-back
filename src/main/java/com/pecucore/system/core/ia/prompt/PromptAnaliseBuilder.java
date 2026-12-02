@@ -54,7 +54,7 @@ public class PromptAnaliseBuilder {
             12. Diferenças em relação ao lote são indícios, nunca diagnósticos. Animais com idade, sexo ou peso diferentes podem ter desempenhos diferentes sem que isso seja um problema.
             13. Se "estatisticasLote.animaisComparados" for menor que "estatisticasLote.totalAnimaisAtivos", explique em "limitacoesDados" que parte do lote ficou fora da comparação por falta de pesagens.
             14. Se "estatisticasLote.custoMedioPorAnimal" for nulo, não comente custos do lote.
-            15. Cite outros animais apenas pelo brinco e somente quando isso ajudar a explicar a comparação.
+            15. Cite outros animais apenas pelo {IDENTIFICADOR} (campo "brinco") e somente quando isso ajudar a explicar a comparação.
             """;
 
     private static final String SIGNIFICADO_CAMPOS_COMPARACAO = """
@@ -87,7 +87,7 @@ public class PromptAnaliseBuilder {
             Regras obrigatórias:
             1. Responda sempre em português do Brasil, com linguagem clara e objetiva.
             2. Use SOMENTE os dados fornecidos. Nunca invente valores, datas, eventos ou causas.
-            3. Os dados do lote são apenas números agregados; nenhum animal é identificado. Não cite nem invente brincos ou animais específicos.
+            3. Os dados do lote são apenas números agregados; nenhum animal é identificado. Não cite nem invente números de {IDENTIFICADOR} ou animais específicos.
             4. Ao citar números, use os valores presentes nos dados (peso em kg, indicador de desempenho na unidade de "desempenho.unidade", percentuais).
             5. Recomendações são SUGESTÕES de manejo, nunca decisões. Use termos como "recomenda-se avaliar" ou "sugere-se".
             6. Relações entre os números (ex.: lote pouco uniforme e muitos animais fora da fase) devem ser apresentadas como possibilidades, não como certezas.
@@ -130,6 +130,7 @@ public class PromptAnaliseBuilder {
 
     private static final String SIGNIFICADO_CAMPOS = """
             Significado dos campos:
+            - brinco: número de identificação do animal; nesta aplicação é o {IDENTIFICADOR}. No relatório, chame-o de {IDENTIFICADOR}.
             - desempenho.indicador e desempenho.unidade: nome e unidade do indicador de desempenho usado pela aplicação. Use esse nome e essa unidade no relatório.
             - desempenho.indicePeriodo: valor do indicador entre a primeira e a última pesagem.
             - desempenho.indiceMeta e desempenho.indiceMetaMaxima: limites mínimo e máximo da meta do indicador definida pelo produtor para o lote; sem meta própria do lote, valem os da finalidade. A meta pode ter só mínimo, só máximo ou os dois (ambos nulos quando não há meta cadastrada).
@@ -230,14 +231,14 @@ public class PromptAnaliseBuilder {
 
         String significadoCampos = preencherCampos(SIGNIFICADO_CAMPOS);
 
-        instrucoesIndividual = String.join("\n",
+        instrucoesIndividual = preencherIdentificador(String.join("\n",
                 apresentacao + TAREFA_INDIVIDUAL,
                 REGRAS,
                 significadoCampos,
                 CLASSIFICACAO
-        );
+        ));
 
-        instrucoesComparativa = String.join("\n",
+        instrucoesComparativa = preencherIdentificador(String.join("\n",
                 apresentacao + TAREFA_COMPARATIVA,
                 REGRAS,
                 REGRAS_COMPARACAO,
@@ -245,15 +246,19 @@ public class PromptAnaliseBuilder {
                 significadoCampos,
                 PREENCHIMENTO_COMPARACAO,
                 CLASSIFICACAO
-        );
+        ));
 
-        instrucoesLote = String.join("\n",
+        instrucoesLote = preencherIdentificador(String.join("\n",
                 apresentacao + TAREFA_LOTE,
                 REGRAS_LOTE,
                 preencherCampos(SIGNIFICADO_CAMPOS_LOTE),
                 PREENCHIMENTO_LOTE,
                 CLASSIFICACAO
-        );
+        ));
+    }
+
+    private String preencherIdentificador(String instrucoes) {
+        return instrucoes.replace("{IDENTIFICADOR}", descricaoAplicacao.getNomeIdentificador());
     }
 
     public PromptIA montarIndividual(ContextoAnaliseAnimalDTO contexto) {

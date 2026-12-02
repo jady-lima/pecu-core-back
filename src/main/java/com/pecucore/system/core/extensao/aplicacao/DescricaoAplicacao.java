@@ -8,4 +8,6 @@ public interface DescricaoAplicacao {
     String getNomeSistema();
 
     String getEspecie();
+
+    String getNomeIdentificador();
 }

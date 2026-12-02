@@ -2,7 +2,7 @@ package com.pecucore.system;
 
 import com.pecucore.system.bovinos.BovinosConfig;
 import com.pecucore.system.bovinos.service.agrupamento.AgrupamentoBovinos;
-import com.pecucore.system.bovinos.service.desempenho.GmdService;
+import com.pecucore.system.bovinos.service.desempenho.IndicadorDesempenhoBovinos;
 import com.pecucore.system.core.dto.meta.MetaFaseRequestDTO;
 import com.pecucore.system.core.exception.RegraNegocioException;
 import com.pecucore.system.core.extensao.agrupamento.FaseLote;
@@ -16,9 +16,11 @@ import com.pecucore.system.core.model.StatusAnimal;
 import com.pecucore.system.core.service.animal.AnimalService;
 import com.pecucore.system.core.service.lote.LoteService;
 import com.pecucore.system.core.service.lote.MetaFaseService;
+import com.pecucore.system.core.controller.AplicacaoController;
+import com.pecucore.system.core.dto.aplicacao.AplicacaoResponseDTO;
 import com.pecucore.system.equinos.service.agrupamento.AgrupamentoEquinos;
 import com.pecucore.system.equinos.service.aplicacao.DescricaoAplicacaoEquinos;
-import com.pecucore.system.equinos.service.desempenho.IndicadorPesoEquinos;
+import com.pecucore.system.equinos.service.desempenho.IndicadorDesempenhoEquinos;
 import com.pecucore.system.equinos.service.sanidade.RestricaoSanitariaEquinos;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -32,10 +34,6 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Sobe o sistema inteiro com agrocore.aplicacao=equinos (banco H2 próprio) e verifica que o núcleo
- * passa a usar as regras dos equinos, sem nenhum componente dos bovinos.
- */
 @SpringBootTest(properties = {
         "agrocore.aplicacao=equinos",
         "spring.datasource.url=jdbc:h2:mem:agrocore-equinos;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1"
@@ -46,6 +44,9 @@ class AplicacaoEquinosAtivaTest {
 
     @Autowired
     private ApplicationContext contexto;
+
+    @Autowired
+    private AplicacaoController aplicacaoController;
 
     @Autowired
     private IndicadorDesempenho indicadorDesempenho;
@@ -77,7 +78,7 @@ class AplicacaoEquinosAtivaTest {
     @Test
     @DisplayName("Cada ponto flexível recebe a implementação dos equinos")
     void pontosFlexiveisDosEquinos() {
-        assertInstanceOf(IndicadorPesoEquinos.class, indicadorDesempenho);
+        assertInstanceOf(IndicadorDesempenhoEquinos.class, indicadorDesempenho);
         assertInstanceOf(AgrupamentoEquinos.class, politicaAgrupamento);
         assertInstanceOf(RestricaoSanitariaEquinos.class, politicaRestricaoSanitaria);
         assertInstanceOf(DescricaoAplicacaoEquinos.class, descricaoAplicacao);
@@ -87,7 +88,7 @@ class AplicacaoEquinosAtivaTest {
     @DisplayName("Nenhum componente dos bovinos é carregado")
     void bovinosDesligados() {
         assertTrue(contexto.getBeansOfType(BovinosConfig.class).isEmpty());
-        assertTrue(contexto.getBeansOfType(GmdService.class).isEmpty());
+        assertTrue(contexto.getBeansOfType(IndicadorDesempenhoBovinos.class).isEmpty());
         assertTrue(contexto.getBeansOfType(AgrupamentoBovinos.class).isEmpty());
     }
 
@@ -113,5 +114,13 @@ class AplicacaoEquinosAtivaTest {
     void faseDosBovinosRecusada() {
         assertThrows(RegraNegocioException.class,
                 () -> metaFaseService.createMetaFase(new MetaFaseRequestDTO("ENGORDA", 1.0, null)));
+    }
+
+    @Test
+    @DisplayName("GET /aplicacao informa ao front os nomes dos equinos (EquiCore, microchip, variação de peso)")
+    void endpointAplicacaoDosEquinos() {
+        assertEquals(
+                new AplicacaoResponseDTO("EQUINOS", "EquiCore", "equinos", "microchip", "Variação de peso", "kg/dia"),
+                aplicacaoController.getAplicacao().getBody());
     }
 }

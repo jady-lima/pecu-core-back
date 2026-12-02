@@ -5,11 +5,16 @@ import com.pecucore.system.core.extensao.desempenho.ResultadoMeta;
 import com.pecucore.system.core.model.Animal;
 import com.pecucore.system.core.model.Lote;
 import com.pecucore.system.core.model.StatusAnimal;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.Set;
 
@@ -18,14 +23,21 @@ import static org.junit.jupiter.api.Assertions.*;
 @DisplayName("AgrupamentoEquinos: fases, metas padrão e saídas dos equinos")
 class AgrupamentoEquinosTest {
 
+    private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-11-29T12:00:00Z"), ZoneOffset.UTC);
+
     private final AgrupamentoEquinos agrupamento = new AgrupamentoEquinos();
+
+    @BeforeEach
+    void setUp() {
+        ReflectionTestUtils.setField(agrupamento, "clock", CLOCK);
+    }
 
     private static Animal animal(int idadeMeses, String faseDoLote) {
         Lote lote = new Lote();
         lote.setFinalidade(faseDoLote);
 
         Animal animal = new Animal();
-        animal.setDataNascimento(LocalDate.now().minusMonths(idadeMeses));
+        animal.setDataNascimento(LocalDate.now(CLOCK).minusMonths(idadeMeses));
         animal.setLote(lote);
         return animal;
     }

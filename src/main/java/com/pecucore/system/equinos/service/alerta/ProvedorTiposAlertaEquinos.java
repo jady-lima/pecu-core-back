@@ -1,17 +1,17 @@
-package com.pecucore.system.bovinos.service.alerta;
+package com.pecucore.system.equinos.service.alerta;
 
-import com.pecucore.system.bovinos.model.TipoAlertaBovinos;
 import com.pecucore.system.core.extensao.alerta.ProvedorTiposAlerta;
 import com.pecucore.system.core.extensao.alerta.TipoAlerta;
+import com.pecucore.system.equinos.model.TipoAlertaEquinos;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 
 @Component
-public class ProvedorTiposAlertaBovinos implements ProvedorTiposAlerta {
+public class ProvedorTiposAlertaEquinos implements ProvedorTiposAlerta {
 
     @Override
     public List<? extends TipoAlerta> getTipos() {
-        return List.of(TipoAlertaBovinos.values());
+        return List.of(TipoAlertaEquinos.values());
     }
 }

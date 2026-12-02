@@ -17,6 +17,8 @@ import com.pecucore.system.core.service.animal.AnimalService;
 import com.pecucore.system.core.service.lote.LoteService;
 import com.pecucore.system.core.service.lote.MetaFaseService;
 import com.pecucore.system.core.controller.AplicacaoController;
+import com.pecucore.system.core.controller.LoteController;
+import com.pecucore.system.core.dto.lote.FaseLoteResponseDTO;
 import com.pecucore.system.core.dto.aplicacao.AplicacaoResponseDTO;
 import com.pecucore.system.equinos.service.agrupamento.AgrupamentoEquinos;
 import com.pecucore.system.equinos.service.aplicacao.DescricaoAplicacaoEquinos;
@@ -68,6 +70,9 @@ class AplicacaoEquinosAtivaTest {
 
     @Autowired
     private MetaFaseService metaFaseService;
+
+    @Autowired
+    private LoteController loteController;
 
     private static Lote lote(String fase) {
         Lote lote = new Lote();
@@ -122,5 +127,14 @@ class AplicacaoEquinosAtivaTest {
         assertEquals(
                 new AplicacaoResponseDTO("EQUINOS", "EquiCore", "equinos", "microchip", "Variação de peso", "kg/dia"),
                 aplicacaoController.getAplicacao().getBody());
+    }
+
+    @Test
+    @DisplayName("GET /lotes/fases informa ao front a meta padrão de cada fase (NRC 2007), ou nada quando não há")
+    void fasesComMetaPadrao() {
+        List<FaseLoteResponseDTO> fases = loteController.getAllFasesLote().getBody();
+
+        assertEquals(new FaseLoteResponseDTO("POTRO", "Potro", 0.45, 0.85), fases.get(0));
+        assertEquals(new FaseLoteResponseDTO("REPRODUCAO", "Reprodução", null, null), fases.get(3));
     }
 }

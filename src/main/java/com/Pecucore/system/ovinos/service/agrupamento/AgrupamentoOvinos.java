@@ -8,11 +8,15 @@ import com.pecucore.system.core.extensao.desempenho.Meta;
 import com.pecucore.system.core.model.Animal;
 import com.pecucore.system.core.model.StatusAnimal;
 
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.Map;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -22,6 +26,12 @@ import java.util.Set;
 public class AgrupamentoOvinos implements PoliticaAgrupamento {
     private static final List<FaseLote> FASES = Arrays.stream(com.Pecucore.system.ovinos.model.FinalidadeLoteOvino.values()).map(finalidade -> new FaseLote(finalidade.name(), finalidade.getDescricao())).toList();
 
+    private static final Map<com.Pecucore.system.ovinos.model.FinalidadeLoteOvino, Meta> METAS_PADRAO = Map.of(
+            com.Pecucore.system.ovinos.model.FinalidadeLoteOvino.CORDEIRO, Meta.minima(0.15),
+            com.Pecucore.system.ovinos.model.FinalidadeLoteOvino.RECRIA, Meta.minima(0.12),
+            com.Pecucore.system.ovinos.model.FinalidadeLoteOvino.TERMINACAO, Meta.minima(0.18)
+    );
+
     private static final Set<FinalidadeLoteOvino> FASES_POR_IDADE = EnumSet.of(FinalidadeLoteOvino.CORDEIRO,FinalidadeLoteOvino.RECRIA, FinalidadeLoteOvino.TERMINACAO);
 
     private static final int IDADE_MAXIMA_CORDEIRO_MESES = 3;
@@ -30,19 +40,21 @@ public class AgrupamentoOvinos implements PoliticaAgrupamento {
     private static final Set<StatusAnimal> SAIDAS =
             EnumSet.of(StatusAnimal.VENDIDO, StatusAnimal.OBITO, StatusAnimal.ABATIDO);
 
+
+    @Autowired
+    private Clock clock;
+
+
     @Override
     public List<FaseLote> getFases() {
         return FASES;
     }
 
-    /**
-     * Os Ovinos não possuem a meta padrão no código, As metas por fases são cadastradas pelo admnistrador.
-     */
-
     @Override
-    public Optional<Meta> getMetaDaFase(String codigoFase) {
-        return Optional.empty();
+    public Optional<Meta> getMetaDaFase(String codigoFase){
+        return FinalidadeLoteOvino.deCodigo(codigoFase).map(METAS_PADRAO::get);
     }
+
 
     @Override
     public Optional<String> sugerirFase(Animal animal) {
@@ -50,7 +62,7 @@ public class AgrupamentoOvinos implements PoliticaAgrupamento {
             return Optional.empty();
         }
 
-        return animal.getIdadeMeses(LocalDate.now())
+        return animal.getIdadeMeses(LocalDate.now(clock))
                 .map(idadeMeses -> definirFasePorIdade(idadeMeses).name());
     }
 
@@ -76,4 +88,3 @@ public class AgrupamentoOvinos implements PoliticaAgrupamento {
         return FinalidadeLoteOvino.TERMINACAO;
     }
 }
-

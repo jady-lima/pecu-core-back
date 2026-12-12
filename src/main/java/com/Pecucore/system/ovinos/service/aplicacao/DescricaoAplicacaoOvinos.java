@@ -10,7 +10,7 @@ public class DescricaoAplicacaoOvinos implements DescricaoAplicacao{
 
     private static final String NOME_SISTEMA = "OvinoCore";
     private static final String ESPECIE = "ovinos";
-
+    private static final String NOME_IDENTIFICADOR = "brinco";
 
     @Override
     public String getNomeSistema() {
@@ -20,5 +20,10 @@ public class DescricaoAplicacaoOvinos implements DescricaoAplicacao{
     @Override
     public String getEspecie() {
         return ESPECIE;
+    }
+
+    @Override
+    public String getNomeIdentificador() {
+        return NOME_IDENTIFICADOR;
     }
 }

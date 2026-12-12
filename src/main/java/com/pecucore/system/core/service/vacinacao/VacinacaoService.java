@@ -112,7 +112,7 @@ public class VacinacaoService {
         vacinacao.setObservacoes(observacoes == null || observacoes.isBlank() ? null : observacoes.trim());
         vacinacao.setUsuarioAplicador(aplicador);
         vacinacao.setValor(valor);
-        vacinacao.setDataFimCarencia(politicaRestricaoSanitaria.calcularFimCarencia(data, vacina.getCarenciaDias()));
+        vacinacao.setDataFimCarencia(politicaRestricaoSanitaria.calcularPeriodoCarencia(data, vacina.getCarenciaDias()).fim());
         vacinacao.setDataProximaDose(vacina.getIntervaloDoseDias() != null ? data.plusDays(vacina.getIntervaloDoseDias()) : null);
 
         vacinacao.setCusto(custoAutomaticoService.sincronizarCustoAutomatico(vacinacao.getCusto(), TipoCusto.VACINA, valor, data, vacinacao.getAnimal()));

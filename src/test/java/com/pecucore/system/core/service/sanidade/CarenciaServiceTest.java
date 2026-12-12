@@ -2,6 +2,7 @@ package com.pecucore.system.core.service.sanidade;
 
 import com.pecucore.system.core.exception.ConflitoNegocioException;
 import com.pecucore.system.core.extensao.sanitario.PoliticaRestricaoSanitaria;
+import com.pecucore.system.core.extensao.sanitario.RestricaoSanitaria;
 import com.pecucore.system.core.model.StatusAnimal;
 import com.pecucore.system.core.model.Animal;
 import com.pecucore.system.core.service.medicamento.MedicamentoConsultaService;
@@ -17,6 +18,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -171,7 +173,9 @@ class CarenciaServiceTest {
 
         private void dadasRestricoes(StatusAnimal status, String... mensagens) {
             when(politicaRestricaoSanitaria.getRestricoesAdicionais(eq(animal), eq(status), any(LocalDate.class)))
-                    .thenReturn(List.of(mensagens));
+                    .thenReturn(Arrays.stream(mensagens)
+                            .map(mensagem -> new RestricaoSanitaria(status, mensagem))
+                            .toList());
         }
 
         @Test

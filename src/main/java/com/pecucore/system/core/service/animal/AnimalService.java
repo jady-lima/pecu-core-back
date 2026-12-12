@@ -62,7 +62,7 @@ public class AnimalService {
 
         if (animalRepository.existsByBrinco(dados.brinco())) {
             throw new ConflitoNegocioException(
-                    "Já existe um animal com este " + descricaoAplicacao.getNomeIdentificador()
+                    "Já existe um animal com este " + descricaoAplicacao.getIdentidade().nomeIdentificador()
             );
         }
 
@@ -120,7 +120,7 @@ public class AnimalService {
         )) {
 
             throw new ConflitoNegocioException(
-                    "Já existe outro animal com este " + descricaoAplicacao.getNomeIdentificador()
+                    "Já existe outro animal com este " + descricaoAplicacao.getIdentidade().nomeIdentificador()
             );
         }
 

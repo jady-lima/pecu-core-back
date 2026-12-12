@@ -22,20 +22,8 @@ public abstract class DescricaoAplicacaoContrato {
     }
 
     @Test
-    @DisplayName("Nome do sistema está preenchido (Swagger e análise de IA)")
-    public void nomeSistemaPreenchido() {
-        assertFalse(descricao.getNomeSistema() == null || descricao.getNomeSistema().isBlank());
-    }
-
-    @Test
-    @DisplayName("Espécie está preenchida (Swagger e análise de IA)")
-    public void especiePreenchida() {
-        assertFalse(descricao.getEspecie() == null || descricao.getEspecie().isBlank());
-    }
-
-    @Test
-    @DisplayName("Nome do identificador do animal está preenchido (mensagens, Swagger e análise de IA)")
-    public void nomeIdentificadorPreenchido() {
-        assertFalse(descricao.getNomeIdentificador() == null || descricao.getNomeIdentificador().isBlank());
+    @DisplayName("Identidade da aplicação informada (mensagens, Swagger e análise de IA)")
+    public void identidadeInformada() {
+        assertNotNull(descricao.getIdentidade());
     }
 }

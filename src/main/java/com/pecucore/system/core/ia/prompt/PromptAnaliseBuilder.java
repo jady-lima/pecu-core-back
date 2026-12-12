@@ -4,6 +4,7 @@ import com.pecucore.system.core.dto.analise.ContextoAnaliseAnimalDTO;
 import com.pecucore.system.core.dto.analise.ContextoAnaliseComparativaDTO;
 import com.pecucore.system.core.dto.analise.ContextoAnaliseLoteDTO;
 import com.pecucore.system.core.extensao.aplicacao.DescricaoAplicacao;
+import com.pecucore.system.core.extensao.aplicacao.IdentidadeAplicacao;
 import com.pecucore.system.core.extensao.desempenho.IndicadorDesempenho;
 import com.pecucore.system.core.extensao.sanitario.PoliticaRestricaoSanitaria;
 import com.pecucore.system.core.ia.provedor.PromptIA;
@@ -225,9 +226,10 @@ public class PromptAnaliseBuilder {
 
     @PostConstruct
     void montarInstrucoes() {
+        IdentidadeAplicacao identidade = descricaoAplicacao.getIdentidade();
         String apresentacao = APRESENTACAO
-                .replace("{SISTEMA}", descricaoAplicacao.getNomeSistema())
-                .replace("{ESPECIE}", descricaoAplicacao.getEspecie());
+                .replace("{SISTEMA}", identidade.nomeSistema())
+                .replace("{ESPECIE}", identidade.especie());
 
         String significadoCampos = preencherCampos(SIGNIFICADO_CAMPOS);
 
@@ -258,7 +260,7 @@ public class PromptAnaliseBuilder {
     }
 
     private String preencherIdentificador(String instrucoes) {
-        return instrucoes.replace("{IDENTIFICADOR}", descricaoAplicacao.getNomeIdentificador());
+        return instrucoes.replace("{IDENTIFICADOR}", descricaoAplicacao.getIdentidade().nomeIdentificador());
     }
 
     public PromptIA montarIndividual(ContextoAnaliseAnimalDTO contexto) {

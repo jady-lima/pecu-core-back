@@ -1,7 +1,7 @@
 package com.pecucore.system.core.dto.aplicacao;
 
 import com.pecucore.system.core.config.AgroCoreProperties.Aplicacao;
-import com.pecucore.system.core.extensao.aplicacao.DescricaoAplicacao;
+import com.pecucore.system.core.extensao.aplicacao.IdentidadeAplicacao;
 import com.pecucore.system.core.extensao.desempenho.IndicadorDesempenho;
 
 /**
@@ -17,12 +17,12 @@ public record AplicacaoResponseDTO(
         String unidadeIndicador
 ) {
 
-    public AplicacaoResponseDTO(Aplicacao aplicacao, DescricaoAplicacao descricao, IndicadorDesempenho indicador) {
+    public AplicacaoResponseDTO(Aplicacao aplicacao, IdentidadeAplicacao identidade, IndicadorDesempenho indicador) {
         this(
                 aplicacao.name(),
-                descricao.getNomeSistema(),
-                descricao.getEspecie(),
-                descricao.getNomeIdentificador(),
+                identidade.nomeSistema(),
+                identidade.especie(),
+                identidade.nomeIdentificador(),
                 indicador.getNome(),
                 indicador.getUnidade()
         );

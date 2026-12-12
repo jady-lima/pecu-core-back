@@ -2,9 +2,11 @@ package com.pecucore.system.core.service.desempenho;
 
 import com.pecucore.system.core.exception.ConflitoNegocioException;
 import com.pecucore.system.core.exception.RecursoNaoEncontradoException;
+import com.pecucore.system.core.extensao.desempenho.DefinicaoIndicador;
 import com.pecucore.system.core.extensao.desempenho.IndicadorDesempenho;
 import com.pecucore.system.core.extensao.desempenho.Meta;
 import com.pecucore.system.core.extensao.desempenho.ResultadoMeta;
+import com.pecucore.system.core.extensao.desempenho.ValorIndicador;
 import com.pecucore.system.core.model.Animal;
 import com.pecucore.system.core.model.Lote;
 import com.pecucore.system.core.model.Pesagem;
@@ -24,6 +26,7 @@ import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 
@@ -82,8 +85,7 @@ class DesempenhoServiceTest {
         ultimaPesagem = pesagem(FIM, 330.0);
 
         lenient().when(animalService.getAnimalByBrinco(BRINCO, usuario)).thenReturn(animal);
-        lenient().when(indicadorDesempenho.getNome()).thenReturn("Índice de teste");
-        lenient().when(indicadorDesempenho.getUnidade()).thenReturn("un/dia");
+        lenient().when(indicadorDesempenho.getDefinicao()).thenReturn(new DefinicaoIndicador("Índice de teste", "un/dia"));
     }
 
     private static Pesagem pesagem(LocalDate data, double pesoKg) {
@@ -98,7 +100,9 @@ class DesempenhoServiceTest {
     }
 
     private void dadoIndiceDoAnimal(Double indice) {
-        when(indicadorDesempenho.calcularHistorico(primeiraPesagem, ultimaPesagem)).thenReturn(indice);
+        long dias = ChronoUnit.DAYS.between(primeiraPesagem.getData(), ultimaPesagem.getData());
+        when(indicadorDesempenho.calcularHistorico(primeiraPesagem, ultimaPesagem))
+                .thenReturn(Optional.ofNullable(indice).map(valor -> new ValorIndicador(valor, dias)));
     }
 
     private void dadaMetaDoLote(Double minimo) {

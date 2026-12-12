@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * Uso no núcleo:
  * - PesagemService: calcular(ultimaPesagem, peso, data); na primeira pesagem, ultimaPesagem é null.
  * - DesempenhoService, ContextoAnaliseService, ContextoComparativoService: calcularHistorico(primeira, última);
- *   null significa "não foi possível calcular" e vira mensagem de erro para o usuário.
+ *   vazio significa "não foi possível calcular" e vira mensagem de erro para o usuário.
  * - PesagemService e PromptAnaliseBuilder: getEscalaCondicaoCorporal() valida e descreve o escore corporal.
  */
 public abstract class IndicadorDesempenhoContrato {
@@ -41,10 +41,9 @@ public abstract class IndicadorDesempenhoContrato {
     }
 
     @Test
-    @DisplayName("Nome e unidade do indicador estão preenchidos (aparecem nas telas e na análise de IA)")
-    public void nomeEUnidadePreenchidos() {
-        assertFalse(indicador.getNome() == null || indicador.getNome().isBlank());
-        assertFalse(indicador.getUnidade() == null || indicador.getUnidade().isBlank());
+    @DisplayName("Definição do indicador informada (nome e unidade aparecem nas telas e na análise de IA)")
+    public void definicaoInformada() {
+        assertNotNull(indicador.getDefinicao());
     }
 
     @Test
@@ -61,7 +60,7 @@ public abstract class IndicadorDesempenhoContrato {
     @Test
     @DisplayName("Primeira pesagem do animal (sem anterior): índice não calculado, sem erro")
     public void primeiraPesagemSemIndice() {
-        assertNull(indicador.calcular(null, 300.0, DATA));
+        assertTrue(indicador.calcular(null, 300.0, DATA).isEmpty());
     }
 
     @Test
@@ -69,10 +68,10 @@ public abstract class IndicadorDesempenhoContrato {
     public void semIntervaloSemIndice() {
         Pesagem pesagem = pesagem(DATA, 300.0);
 
-        assertNull(indicador.calcular(pesagem, 310.0, DATA));
-        assertNull(indicador.calcularHistorico(pesagem, pesagem(DATA, 310.0)));
-        assertNull(indicador.calcularHistorico(null, pesagem));
-        assertNull(indicador.calcularHistorico(pesagem, null));
+        assertTrue(indicador.calcular(pesagem, 310.0, DATA).isEmpty());
+        assertTrue(indicador.calcularHistorico(pesagem, pesagem(DATA, 310.0)).isEmpty());
+        assertTrue(indicador.calcularHistorico(null, pesagem).isEmpty());
+        assertTrue(indicador.calcularHistorico(pesagem, null).isEmpty());
     }
 
     @Test
@@ -81,9 +80,9 @@ public abstract class IndicadorDesempenhoContrato {
         Pesagem inicio = pesagem(DATA, 300.0);
         LocalDate fim = DATA.plusDays(30);
 
-        assertNotNull(indicador.calcularHistorico(inicio, pesagem(fim, 330.0)));
-        assertNotNull(indicador.calcularHistorico(inicio, pesagem(fim, 270.0)));
-        assertNotNull(indicador.calcularHistorico(inicio, pesagem(fim, 300.0)));
+        assertTrue(indicador.calcularHistorico(inicio, pesagem(fim, 330.0)).isPresent());
+        assertTrue(indicador.calcularHistorico(inicio, pesagem(fim, 270.0)).isPresent());
+        assertTrue(indicador.calcularHistorico(inicio, pesagem(fim, 300.0)).isPresent());
     }
 
     @Test
@@ -92,12 +91,11 @@ public abstract class IndicadorDesempenhoContrato {
         Pesagem anterior = pesagem(DATA, 300.0);
         Pesagem atual = pesagem(DATA.plusDays(15), 318.0);
 
-        Double daPesagem = indicador.calcular(anterior, atual.getPesoKg(), atual.getData());
-        Double doPeriodo = indicador.calcularHistorico(anterior, atual);
+        ValorIndicador daPesagem = indicador.calcular(anterior, atual.getPesoKg(), atual.getData()).orElseThrow();
+        ValorIndicador doPeriodo = indicador.calcularHistorico(anterior, atual).orElseThrow();
 
-        assertNotNull(daPesagem);
-        assertNotNull(doPeriodo);
-        assertEquals(doPeriodo, daPesagem, DELTA);
+        assertEquals(doPeriodo.valor(), daPesagem.valor(), DELTA);
+        assertEquals(doPeriodo.diasAvaliados(), daPesagem.diasAvaliados());
     }
 
     @Test
@@ -105,9 +103,7 @@ public abstract class IndicadorDesempenhoContrato {
     public void pontuacaoSempreDefinida() {
         for (Meta meta : new Meta[] {null, Meta.minima(0.5), Meta.faixa(0.2, 0.6)}) {
             for (double valor : new double[] {-1.0, 0.0, 0.3, 0.5, 2.0}) {
-                double pontuacao = indicador.calcularPontuacaoRanking(valor, meta);
-
-                assertTrue(Double.isFinite(pontuacao), "Valor " + valor + " com meta " + meta);
+                assertNotNull(indicador.calcularPontuacaoRanking(valor, meta), "Valor " + valor + " com meta " + meta);
             }
         }
     }
@@ -128,7 +124,7 @@ public abstract class IndicadorDesempenhoContrato {
             for (double dentro : valoresDentro) {
                 assertEquals(ResultadoMeta.DENTRO, meta.avaliar(dentro));
                 assertTrue(
-                        indicador.calcularPontuacaoRanking(abaixo, meta) < indicador.calcularPontuacaoRanking(dentro, meta),
+                        indicador.calcularPontuacaoRanking(abaixo, meta).compareTo(indicador.calcularPontuacaoRanking(dentro, meta)) < 0,
                         "Abaixo (" + abaixo + ") não ficou atrás de dentro (" + dentro + ") com meta " + meta);
             }
         }

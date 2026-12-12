@@ -21,6 +21,7 @@ import com.pecucore.system.core.model.Usuario;
 import com.pecucore.system.core.repository.PesagemRepository;
 import com.pecucore.system.core.extensao.desempenho.EscalaCondicaoCorporal;
 import com.pecucore.system.core.extensao.desempenho.IndicadorDesempenho;
+import com.pecucore.system.core.extensao.desempenho.ValorIndicador;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -110,7 +111,9 @@ public class PesagemService {
             }
         }
 
-        Double indiceDesempenho = indicadorDesempenho.calcular(ultimaPesagem, pesoKg, dataPesagem);
+        Double indiceDesempenho = indicadorDesempenho.calcular(ultimaPesagem, pesoKg, dataPesagem)
+                .map(ValorIndicador::valor)
+                .orElse(null);
 
         Pesagem pesagem = new Pesagem();
 

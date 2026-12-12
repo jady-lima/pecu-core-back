@@ -1,5 +1,6 @@
 package com.pecucore.system.core.service.calculo;
 
+import com.pecucore.system.core.extensao.desempenho.ValorIndicador;
 import com.pecucore.system.core.model.Pesagem;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -31,30 +32,31 @@ class CalculadoraVariacaoPesoTest {
         @Test
         @DisplayName("Ganho: 300 kg para 315 kg em 30 dias = 0,5 kg/dia")
         void ganho() {
-            double valor = calculadora.calcularPorDia(pesagem(300, PRIMEIRO_NOV), 315, PRIMEIRO_DEZ);
+            ValorIndicador valor = calculadora.calcularPorDia(pesagem(300, PRIMEIRO_NOV), 315, PRIMEIRO_DEZ).orElseThrow();
 
-            assertEquals(0.5, valor, 1e-9);
+            assertEquals(0.5, valor.valor(), 1e-9);
+            assertEquals(30, valor.diasAvaliados());
         }
 
         @Test
         @DisplayName("Perda: 500 kg para 497 kg em 30 dias = -0,1 kg/dia")
         void perda() {
-            double valor = calculadora.calcularPorDia(pesagem(500, PRIMEIRO_NOV), 497, PRIMEIRO_DEZ);
+            ValorIndicador valor = calculadora.calcularPorDia(pesagem(500, PRIMEIRO_NOV), 497, PRIMEIRO_DEZ).orElseThrow();
 
-            assertEquals(-0.1, valor, 1e-9);
+            assertEquals(-0.1, valor.valor(), 1e-9);
         }
 
         @Test
         @DisplayName("Primeira pesagem (sem pesagem anterior): não há variação")
         void semPesagemAnterior() {
-            assertNull(calculadora.calcularPorDia(null, 315, PRIMEIRO_DEZ));
+            assertTrue(calculadora.calcularPorDia(null, 315, PRIMEIRO_DEZ).isEmpty());
         }
 
         @Test
         @DisplayName("Mesma data ou data anterior à última pesagem: não há variação (evita divisão por zero)")
         void semIntervaloDeDias() {
-            assertNull(calculadora.calcularPorDia(pesagem(300, PRIMEIRO_DEZ), 310, PRIMEIRO_DEZ));
-            assertNull(calculadora.calcularPorDia(pesagem(300, PRIMEIRO_DEZ), 310, PRIMEIRO_DEZ.minusDays(1)));
+            assertTrue(calculadora.calcularPorDia(pesagem(300, PRIMEIRO_DEZ), 310, PRIMEIRO_DEZ).isEmpty());
+            assertTrue(calculadora.calcularPorDia(pesagem(300, PRIMEIRO_DEZ), 310, PRIMEIRO_DEZ.minusDays(1)).isEmpty());
         }
     }
 
@@ -65,16 +67,17 @@ class CalculadoraVariacaoPesoTest {
         @Test
         @DisplayName("300 kg para 330 kg em 30 dias = 1,0 kg/dia")
         void historico() {
-            double valor = calculadora.calcularPorDia(pesagem(300, PRIMEIRO_NOV), pesagem(330, PRIMEIRO_DEZ));
+            ValorIndicador valor = calculadora.calcularPorDia(pesagem(300, PRIMEIRO_NOV), pesagem(330, PRIMEIRO_DEZ)).orElseThrow();
 
-            assertEquals(1.0, valor, 1e-9);
+            assertEquals(1.0, valor.valor(), 1e-9);
+            assertEquals(30, valor.diasAvaliados());
         }
 
         @Test
         @DisplayName("Falta a primeira ou a última pesagem: não há variação")
         void faltaPesagem() {
-            assertNull(calculadora.calcularPorDia(null, pesagem(330, PRIMEIRO_DEZ)));
-            assertNull(calculadora.calcularPorDia(pesagem(300, PRIMEIRO_NOV), null));
+            assertTrue(calculadora.calcularPorDia(null, pesagem(330, PRIMEIRO_DEZ)).isEmpty());
+            assertTrue(calculadora.calcularPorDia(pesagem(300, PRIMEIRO_NOV), null).isEmpty());
         }
     }
 }

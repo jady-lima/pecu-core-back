@@ -22,9 +22,11 @@ import com.pecucore.system.core.model.Pesagem;
 import com.pecucore.system.core.model.Usuario;
 import com.pecucore.system.core.model.Vacinacao;
 import com.pecucore.system.core.service.alerta.AlertaService;
+import com.pecucore.system.core.extensao.desempenho.DefinicaoIndicador;
 import com.pecucore.system.core.extensao.desempenho.IndicadorDesempenho;
 import com.pecucore.system.core.extensao.desempenho.Meta;
 import com.pecucore.system.core.extensao.desempenho.ResultadoMeta;
+import com.pecucore.system.core.extensao.desempenho.ValorIndicador;
 
 
 import com.pecucore.system.core.service.calculo.CalculadoraEstatisticasLote;
@@ -121,7 +123,9 @@ public class ContextoAnaliseService {
         Pesagem primeiraPesagem = pesagens.get(0);
         Pesagem ultimaPesagem = pesagens.get(pesagens.size() - 1);
 
-        Double indicePeriodo = indicadorDesempenho.calcularHistorico(primeiraPesagem, ultimaPesagem);
+        Double indicePeriodo = indicadorDesempenho.calcularHistorico(primeiraPesagem, ultimaPesagem)
+                .map(ValorIndicador::valor)
+                .orElse(null);
         long diasAvaliados = ChronoUnit.DAYS.between(primeiraPesagem.getData(), ultimaPesagem.getData());
 
         Optional<Meta> meta = loteService.getMetaDesempenho(animal.getLote());
@@ -131,9 +135,11 @@ public class ContextoAnaliseService {
         ResultadoMeta resultadoMeta =
                 meta.isPresent() && indicePeriodo != null ? meta.get().avaliar(indicePeriodo) : null;
 
+        DefinicaoIndicador definicao = indicadorDesempenho.getDefinicao();
+
         return new DesempenhoContextoDTO(
-                indicadorDesempenho.getNome(),
-                indicadorDesempenho.getUnidade(),
+                definicao.nome(),
+                definicao.unidade(),
                 indicePeriodo,
                 diasAvaliados,
                 indiceMeta,

@@ -2,9 +2,11 @@ package com.pecucore.system.core.service.desempenho;
 
 import com.pecucore.system.core.exception.ConflitoNegocioException;
 import com.pecucore.system.core.exception.RecursoNaoEncontradoException;
+import com.pecucore.system.core.extensao.desempenho.DefinicaoIndicador;
 import com.pecucore.system.core.extensao.desempenho.IndicadorDesempenho;
 import com.pecucore.system.core.extensao.desempenho.Meta;
 import com.pecucore.system.core.extensao.desempenho.ResultadoMeta;
+import com.pecucore.system.core.extensao.desempenho.ValorIndicador;
 import com.pecucore.system.core.model.Animal;
 import com.pecucore.system.core.model.Pesagem;
 import com.pecucore.system.core.model.Usuario;
@@ -50,17 +52,17 @@ public class DesempenhoService {
             );
         }
 
-        Double indiceAtual = indicadorDesempenho.calcularHistorico(
-                pesagens.get(0),
-                pesagens.get(pesagens.size() - 1)
-        );
+        DefinicaoIndicador definicao = indicadorDesempenho.getDefinicao();
 
-        if (indiceAtual == null) {
-            throw new ConflitoNegocioException(
-                    "Não foi possível calcular o " + indicadorDesempenho.getNome()
-                            + " do animal. As pesagens precisam ter datas diferentes."
-            );
-        }
+        double indiceAtual = indicadorDesempenho.calcularHistorico(
+                        pesagens.get(0),
+                        pesagens.get(pesagens.size() - 1)
+                )
+                .map(ValorIndicador::valor)
+                .orElseThrow(() -> new ConflitoNegocioException(
+                        "Não foi possível calcular o " + definicao.nome()
+                                + " do animal. As pesagens precisam ter datas diferentes."
+                ));
 
         Meta meta = loteService.getMetaDesempenho(animal.getLote())
                 .orElseThrow(() -> new RecursoNaoEncontradoException(
@@ -70,14 +72,13 @@ public class DesempenhoService {
         ResultadoMeta resultadoMeta = meta.avaliar(indiceAtual);
         Double minimo = meta.minimo();
 
-        // Percentual só faz sentido sobre um mínimo positivo; senão fica nulo (antes: NullPointerException).
         Double percentualDaMeta =
                 calculadoraEstatisticasLote.calcularPercentualDaReferencia(indiceAtual, minimo);
 
         return new ResultadoComparacaoDesempenho(
                 animal,
-                indicadorDesempenho.getNome(),
-                indicadorDesempenho.getUnidade(),
+                definicao.nome(),
+                definicao.unidade(),
                 indiceAtual,
                 minimo,
                 meta.maximo(),

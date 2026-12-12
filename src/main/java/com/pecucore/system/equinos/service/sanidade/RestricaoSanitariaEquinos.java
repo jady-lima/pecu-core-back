@@ -1,6 +1,8 @@
 package com.pecucore.system.equinos.service.sanidade;
 
+import com.pecucore.system.core.extensao.sanitario.PeriodoCarencia;
 import com.pecucore.system.core.extensao.sanitario.PoliticaRestricaoSanitaria;
+import com.pecucore.system.core.extensao.sanitario.RestricaoSanitaria;
 import com.pecucore.system.core.model.Animal;
 import com.pecucore.system.core.model.StatusAnimal;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,8 +22,8 @@ public class RestricaoSanitariaEquinos implements PoliticaRestricaoSanitaria {
     private ExigenciaTransitoService exigenciaTransitoService;
 
     @Override
-    public LocalDate calcularFimCarencia(LocalDate dataAplicacao, int carenciaDias) {
-        return dataAplicacao.plusDays(carenciaDias);
+    public PeriodoCarencia calcularPeriodoCarencia(LocalDate dataAplicacao, int carenciaDias) {
+        return new PeriodoCarencia(dataAplicacao, dataAplicacao.plusDays(carenciaDias));
     }
 
     @Override
@@ -30,13 +32,13 @@ public class RestricaoSanitariaEquinos implements PoliticaRestricaoSanitaria {
     }
 
     @Override
-    public List<String> getRestricoesAdicionais(Animal animal, StatusAnimal novoStatus, LocalDate dataReferencia) {
+    public List<RestricaoSanitaria> getRestricoesAdicionais(Animal animal, StatusAnimal novoStatus, LocalDate dataReferencia) {
         if (!STATUS_BLOQUEADOS.contains(novoStatus)) {
             return List.of();
         }
 
         return exigenciaTransitoService.getPendenciasTransito(animal, dataReferencia).stream()
-                .map(PendenciaTransito::descricao)
+                .map(pendencia -> new RestricaoSanitaria(novoStatus, pendencia.descricao()))
                 .toList();
     }
 }

@@ -2,6 +2,7 @@ package com.pecucore.system.core.service.sanidade;
 
 import com.pecucore.system.core.exception.ConflitoNegocioException;
 import com.pecucore.system.core.extensao.sanitario.PoliticaRestricaoSanitaria;
+import com.pecucore.system.core.extensao.sanitario.RestricaoSanitaria;
 import com.pecucore.system.core.model.Animal;
 import com.pecucore.system.core.model.StatusAnimal;
 import com.pecucore.system.core.service.medicamento.MedicamentoConsultaService;
@@ -13,6 +14,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Service
@@ -59,12 +61,16 @@ public class CarenciaService {
             });
         }
 
-        List<String> restricoes =
+        List<RestricaoSanitaria> restricoes =
                 politicaRestricaoSanitaria.getRestricoesAdicionais(animal, novoStatus, LocalDate.now());
 
         if (!restricoes.isEmpty()) {
+            String motivos = restricoes.stream()
+                    .map(RestricaoSanitaria::motivo)
+                    .collect(Collectors.joining("; "));
+
             throw new ConflitoNegocioException(
-                    "O animal não pode ter o status " + novoStatus + ": " + String.join("; ", restricoes) + "."
+                    "O animal não pode ter o status " + novoStatus + ": " + motivos + "."
             );
         }
     }

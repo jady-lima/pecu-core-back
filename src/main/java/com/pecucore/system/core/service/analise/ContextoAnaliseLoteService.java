@@ -5,6 +5,7 @@ import com.pecucore.system.core.dto.analise.DadosLoteDTO;
 import com.pecucore.system.core.dto.analise.DesempenhoLoteDTO;
 import com.pecucore.system.core.dto.analise.SanidadeLoteDTO;
 import com.pecucore.system.core.exception.DadosInsuficientesException;
+import com.pecucore.system.core.extensao.desempenho.DefinicaoIndicador;
 import com.pecucore.system.core.extensao.desempenho.IndicadorDesempenho;
 import com.pecucore.system.core.extensao.desempenho.Meta;
 import com.pecucore.system.core.extensao.desempenho.ResultadoMeta;
@@ -41,7 +42,7 @@ public class ContextoAnaliseLoteService {
 
     private static final int MINIMO_ANIMAIS_AVALIADOS = 2;
 
-    private record DesempenhoAnimal(Double indice, Double escoreCorporal) {
+    private record DesempenhoAnimal(double indice, Double escoreCorporal) {
     }
 
     @Autowired
@@ -104,11 +105,10 @@ public class ContextoAnaliseLoteService {
 
         return pesagensPorAnimal.stream()
                 .filter(pesagens -> pesagens.size() >= RequisitosAnalise.MINIMO_PESAGENS)
-                .map(pesagens -> new DesempenhoAnimal(
-                        indicadorDesempenho.calcularHistorico(pesagens.get(0), pesagens.get(pesagens.size() - 1)),
-                        getUltimoEscoreCorporal(pesagens).orElse(null)
-                ))
-                .filter(desempenho -> desempenho.indice() != null)
+                .flatMap(pesagens -> indicadorDesempenho
+                        .calcularHistorico(pesagens.get(0), pesagens.get(pesagens.size() - 1))
+                        .map(valor -> new DesempenhoAnimal(valor.valor(), getUltimoEscoreCorporal(pesagens).orElse(null)))
+                        .stream())
                 .toList();
     }
 
@@ -149,10 +149,11 @@ public class ContextoAnaliseLoteService {
         double indiceMedio = calculadoraEstatisticasLote.calcularMedia(indices);
         Optional<Meta> meta = loteService.getMetaDesempenho(lote);
         Double indiceMeta = meta.map(Meta::minimo).orElse(null);
+        DefinicaoIndicador definicao = indicadorDesempenho.getDefinicao();
 
         return new DesempenhoLoteDTO(
-                indicadorDesempenho.getNome(),
-                indicadorDesempenho.getUnidade(),
+                definicao.nome(),
+                definicao.unidade(),
                 desempenhos.size(),
                 indiceMedio,
                 calculadoraEstatisticasLote.calcularMediana(indices),

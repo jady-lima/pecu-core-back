@@ -1,5 +1,6 @@
 package com.pecucore.system.equinos.service.sanidade;
 
+import com.pecucore.system.core.extensao.sanitario.RestricaoSanitaria;
 import com.pecucore.system.core.model.Animal;
 import com.pecucore.system.core.model.StatusAnimal;
 import com.pecucore.system.core.model.Vacina;
@@ -70,6 +71,10 @@ class RestricaoSanitariaEquinosTest {
         return vacinacao;
     }
 
+    private static RestricaoSanitaria vendaBloqueada(String motivo) {
+        return new RestricaoSanitaria(StatusAnimal.VENDIDO, motivo);
+    }
+
     private void dadosExigidos(Vacina... vacinas) {
         when(vacinaService.getAllVacinasExigidasParaTransito()).thenReturn(List.of(vacinas));
     }
@@ -106,9 +111,9 @@ class RestricaoSanitariaEquinosTest {
             dadosExigidos(exameAie);
             dadosRegistros(registro(exameAie, HOJE.minusDays(1)));
 
-            List<String> restricoes = restricao.getRestricoesAdicionais(animal, StatusAnimal.VENDIDO, HOJE);
+            List<RestricaoSanitaria> restricoes = restricao.getRestricoesAdicionais(animal, StatusAnimal.VENDIDO, HOJE);
 
-            assertEquals(List.of("EXAME AIE: vencido em 21/11/2026"), restricoes);
+            assertEquals(List.of(vendaBloqueada("EXAME AIE: vencido em 21/11/2026")), restricoes);
         }
 
         @Test
@@ -117,7 +122,7 @@ class RestricaoSanitariaEquinosTest {
             dadosExigidos(exameAie);
             dadosRegistros();
 
-            assertEquals(List.of("EXAME AIE: sem registro"),
+            assertEquals(List.of(vendaBloqueada("EXAME AIE: sem registro")),
                     restricao.getRestricoesAdicionais(animal, StatusAnimal.VENDIDO, HOJE));
         }
 
@@ -127,7 +132,7 @@ class RestricaoSanitariaEquinosTest {
             dadosExigidos(exameAie, exameMormo);
             dadosRegistros(registro(exameAie, HOJE.plusDays(30)));
 
-            assertEquals(List.of("EXAME MORMO: sem registro"),
+            assertEquals(List.of(vendaBloqueada("EXAME MORMO: sem registro")),
                     restricao.getRestricoesAdicionais(animal, StatusAnimal.VENDIDO, HOJE));
         }
     }

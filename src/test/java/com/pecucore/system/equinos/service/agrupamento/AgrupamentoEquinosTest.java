@@ -1,5 +1,6 @@
 package com.pecucore.system.equinos.service.agrupamento;
 
+import com.pecucore.system.core.extensao.agrupamento.FaseLote;
 import com.pecucore.system.core.extensao.desempenho.Meta;
 import com.pecucore.system.core.extensao.desempenho.ResultadoMeta;
 import com.pecucore.system.core.model.Animal;
@@ -84,9 +85,9 @@ class AgrupamentoEquinosTest {
         @Test
         @DisplayName("Até 12 meses é potro, até 36 é jovem e depois é adulto")
         void fasePorIdade() {
-            assertEquals(Optional.of("POTRO"), agrupamento.sugerirFase(animal(6, "JOVEM")));
-            assertEquals(Optional.of("JOVEM"), agrupamento.sugerirFase(animal(24, "POTRO")));
-            assertEquals(Optional.of("ADULTO"), agrupamento.sugerirFase(animal(60, "JOVEM")));
+            assertEquals(Optional.of("POTRO"), agrupamento.sugerirFase(animal(6, "JOVEM")).map(FaseLote::codigo));
+            assertEquals(Optional.of("JOVEM"), agrupamento.sugerirFase(animal(24, "POTRO")).map(FaseLote::codigo));
+            assertEquals(Optional.of("ADULTO"), agrupamento.sugerirFase(animal(60, "JOVEM")).map(FaseLote::codigo));
         }
 
         @Test

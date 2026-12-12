@@ -9,6 +9,7 @@ import com.pecucore.system.core.dto.analise.PesagemContextoDTO;
 import com.pecucore.system.core.dto.analise.PosicaoAnimalLoteDTO;
 import com.pecucore.system.core.exception.DadosInsuficientesException;
 import com.pecucore.system.core.extensao.desempenho.Meta;
+import com.pecucore.system.core.extensao.desempenho.PontuacaoRanking;
 import com.pecucore.system.core.model.Animal;
 import com.pecucore.system.core.model.Pesagem;
 import com.pecucore.system.core.model.Usuario;
@@ -31,7 +32,6 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -41,7 +41,7 @@ public class ContextoComparativoService {
     private static final double COBERTURA_MINIMA_JANELA = 0.5;
 
     /** indice = valor do indicador no período; pontuacao = critério de ranking definido pela aplicação. */
-    private record AnimalComparado(Animal animal, Double indice, double pontuacao) {
+    private record AnimalComparado(Animal animal, double indice, PontuacaoRanking pontuacao) {
     }
 
     private record JanelaComparacao(LocalDate inicio, LocalDate fim) {
@@ -95,7 +95,7 @@ public class ContextoComparativoService {
 
         if (indiceAnimal == null) {
             throw new DadosInsuficientesException(
-                    "Não foi possível calcular o " + indicadorDesempenho.getNome()
+                    "Não foi possível calcular o " + indicadorDesempenho.getDefinicao().nome()
                             + " do animal. As pesagens precisam ter datas diferentes."
             );
         }
@@ -186,15 +186,11 @@ public class ContextoComparativoService {
                 .stream()
                 .filter(pesagens -> pesagens.size() >= RequisitosAnalise.MINIMO_PESAGENS)
                 .filter(pesagens -> cobreJanela(pesagens, janela))
-                .map(pesagens -> {
-                    Double indice = indicadorDesempenho.calcularHistorico(
-                            pesagens.get(0),
-                            pesagens.get(pesagens.size() - 1)
-                    );
-                    return indice == null ? null : comparar(pesagens.get(0).getAnimal(), indice, meta);
-                })
-                .filter(Objects::nonNull)
-                .sorted(Comparator.comparingDouble(AnimalComparado::pontuacao).reversed())
+                .flatMap(pesagens -> indicadorDesempenho
+                        .calcularHistorico(pesagens.get(0), pesagens.get(pesagens.size() - 1))
+                        .map(valor -> comparar(pesagens.get(0).getAnimal(), valor.valor(), meta))
+                        .stream())
+                .sorted(Comparator.comparing(AnimalComparado::pontuacao).reversed())
                 .toList();
     }
 
@@ -242,7 +238,7 @@ public class ContextoComparativoService {
             EstatisticasLoteDTO estatisticas) {
 
         List<Double> pontuacoesDemaisAnimais = demaisAnimais.stream()
-                .map(AnimalComparado::pontuacao)
+                .map(comparado -> comparado.pontuacao().valor())
                 .toList();
 
         double indiceAnimal = animalAnalisado.indice();
@@ -250,12 +246,12 @@ public class ContextoComparativoService {
 
         return new PosicaoAnimalLoteDTO(
                 calculadoraEstatisticasLote.calcularPosicao(
-                        animalAnalisado.pontuacao(),
+                        animalAnalisado.pontuacao().valor(),
                         pontuacoesDemaisAnimais
                 ),
                 estatisticas.animaisComparados(),
                 calculadoraEstatisticasLote.calcularPercentil(
-                        animalAnalisado.pontuacao(),
+                        animalAnalisado.pontuacao().valor(),
                         pontuacoesDemaisAnimais
                 ),
                 indiceAnimal - indiceMedio,

@@ -8,8 +8,11 @@ import com.pecucore.system.core.dto.analise.ParLoteDTO;
 import com.pecucore.system.core.dto.analise.PesagemContextoDTO;
 import com.pecucore.system.core.dto.analise.PosicaoAnimalLoteDTO;
 import com.pecucore.system.core.exception.DadosInsuficientesException;
+import com.pecucore.system.core.extensao.desempenho.DefinicaoIndicador;
 import com.pecucore.system.core.extensao.desempenho.IndicadorDesempenho;
 import com.pecucore.system.core.extensao.desempenho.Meta;
+import com.pecucore.system.core.extensao.desempenho.PontuacaoRanking;
+import com.pecucore.system.core.extensao.desempenho.ValorIndicador;
 
 import com.pecucore.system.core.model.Animal;
 import com.pecucore.system.core.model.Lote;
@@ -35,6 +38,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -100,19 +104,21 @@ class ContextoComparativoServiceTest {
         lenient().when(animalAnalisado.getLote()).thenReturn(lote);
         lenient().when(animalService.getAnimalById(ANIMAL_ID, usuario)).thenReturn(animalAnalisado);
 
-        lenient().when(indicadorDesempenho.getNome()).thenReturn("Índice de teste");
+        lenient().when(indicadorDesempenho.getDefinicao()).thenReturn(new DefinicaoIndicador("Índice de teste", "un/dia"));
         lenient().when(indicadorDesempenho.calcularHistorico(any(Pesagem.class), any(Pesagem.class)))
                 .thenAnswer(invocacao -> {
                     Pesagem primeira = invocacao.getArgument(0);
                     Pesagem ultima = invocacao.getArgument(1);
                     long dias = ChronoUnit.DAYS.between(primeira.getData(), ultima.getData());
-                    return dias <= 0 ? null : (ultima.getPesoKg() - primeira.getPesoKg()) / dias;
+                    return dias <= 0
+                            ? Optional.empty()
+                            : Optional.of(new ValorIndicador((ultima.getPesoKg() - primeira.getPesoKg()) / dias, dias));
                 });
 
 
         // Critério de ranking do indicador falso: maior índice = melhor (o mesmo dos bovinos).
         lenient().when(indicadorDesempenho.calcularPontuacaoRanking(anyDouble(), any()))
-                .thenAnswer(invocacao -> invocacao.getArgument(0));
+                .thenAnswer(invocacao -> new PontuacaoRanking(invocacao.getArgument(0)));
 
         lenient().when(pesagemService.getPesagensAnimaisAtivosByLoteId(LOTE_ID)).thenReturn(pesagensDoLote);
         lenient().when(animalConsultaService.countAnimaisAtivosByLoteId(LOTE_ID)).thenReturn(4L);
@@ -261,7 +267,7 @@ class ContextoComparativoServiceTest {
             when(indicadorDesempenho.calcularPontuacaoRanking(anyDouble(), any()))
                     .thenAnswer(invocacao -> {
                         Double indice = invocacao.getArgument(0);
-                        return -Math.abs(indice - 1.1);
+                        return new PontuacaoRanking(-Math.abs(indice - 1.1));
                     });
             dadoAnimalAnalisadoComIndice(1.0);
 

@@ -7,6 +7,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -15,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * Contrato do ponto flexível PoliticaRestricaoSanitaria: o que o núcleo espera de qualquer implementação.
  *
  * Uso no núcleo:
- * - VacinacaoService e MedicamentoService gravam calcularFimCarencia(data, carenciaDias);
+ * - VacinacaoService e MedicamentoService gravam o fim de calcularPeriodoCarencia(data, carenciaDias);
  *   a carência pode ser 0 (os DTOs aceitam @PositiveOrZero).
  * - VacinacaoConsultaService e MedicamentoConsultaService: carência vigente = fim DEPOIS de hoje.
  * - CarenciaService: getStatusBloqueadosNaCarencia() decide quais saídas são barradas.
@@ -34,35 +35,35 @@ public abstract class PoliticaRestricaoSanitariaContrato {
     }
 
     @Test
-    @DisplayName("Fim da carência existe e nunca é antes da data de aplicação")
-    public void fimNuncaAntesDaAplicacao() {
+    @DisplayName("Período de carência existe e começa na data de aplicação")
+    public void periodoComecaNaAplicacao() {
         for (int dias : new int[] {0, 1, 7, 30, 120}) {
-            LocalDate fim = politica.calcularFimCarencia(APLICACAO, dias);
+            PeriodoCarencia periodo = politica.calcularPeriodoCarencia(APLICACAO, dias);
 
-            assertNotNull(fim, "Carência de " + dias + " dias sem data de fim");
-            assertFalse(fim.isBefore(APLICACAO), "Carência de " + dias + " dias terminou em " + fim);
+            assertNotNull(periodo, "Carência de " + dias + " dias sem período");
+            assertEquals(APLICACAO, periodo.inicio(), "Carência de " + dias + " dias começou em " + periodo.inicio());
         }
     }
 
     @Test
     @DisplayName("Carência de 0 dias não deixa o animal em carência")
     public void carenciaZeroNaoBloqueia() {
-        assertFalse(politica.calcularFimCarencia(APLICACAO, 0).isAfter(APLICACAO));
+        assertFalse(politica.calcularPeriodoCarencia(APLICACAO, 0).fim().isAfter(APLICACAO));
     }
 
     @Test
     @DisplayName("Carência positiva deixa o animal em carência depois da aplicação")
     public void carenciaPositivaBloqueia() {
-        assertTrue(politica.calcularFimCarencia(APLICACAO, 1).isAfter(APLICACAO));
+        assertTrue(politica.calcularPeriodoCarencia(APLICACAO, 1).fim().isAfter(APLICACAO));
     }
 
     @Test
     @DisplayName("Carência maior nunca termina antes de uma carência menor")
     public void carenciaMaiorTerminaDepois() {
-        LocalDate fimAnterior = politica.calcularFimCarencia(APLICACAO, 0);
+        LocalDate fimAnterior = politica.calcularPeriodoCarencia(APLICACAO, 0).fim();
 
         for (int dias = 1; dias <= 120; dias++) {
-            LocalDate fim = politica.calcularFimCarencia(APLICACAO, dias);
+            LocalDate fim = politica.calcularPeriodoCarencia(APLICACAO, dias).fim();
 
             assertFalse(fim.isBefore(fimAnterior),
                     "Carência de " + dias + " dias termina antes da de " + (dias - 1) + " dias");
@@ -81,7 +82,7 @@ public abstract class PoliticaRestricaoSanitariaContrato {
 
 
     @Test
-    @DisplayName("Restrições adicionais: lista definida (vazia = sem restrição) e sem erro para qualquer saída")
+    @DisplayName("Restrições adicionais: lista definida (vazia = sem restrição), sem erro e só do status pedido")
     public void restricoesAdicionaisDefinidas() {
         Animal animal = new Animal();
         animal.setStatus(StatusAnimal.ATIVO);
@@ -90,8 +91,11 @@ public abstract class PoliticaRestricaoSanitariaContrato {
             if (status == StatusAnimal.ATIVO) {
                 continue;
             }
-            assertDoesNotThrow(() -> assertNotNull(politica.getRestricoesAdicionais(animal, status, APLICACAO)),
-                    "Status " + status);
+            List<RestricaoSanitaria> restricoes = assertDoesNotThrow(
+                    () -> politica.getRestricoesAdicionais(animal, status, APLICACAO), "Status " + status);
+
+            assertNotNull(restricoes, "Status " + status);
+            restricoes.forEach(restricao -> assertEquals(status, restricao.statusBloqueado(), "Status " + status));
         }
     }
 }

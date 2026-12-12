@@ -38,8 +38,8 @@ public class AplicacaoController {
     public ResponseEntity<AplicacaoResponseDTO> getAplicacao() {
         return ResponseEntity.ok(new AplicacaoResponseDTO(
                 agroCoreProperties.aplicacao(),
-                descricaoAplicacao,
-                indicadorDesempenho
+                descricaoAplicacao.getIdentidade(),
+                indicadorDesempenho.getDefinicao()
         ));
     }
 }

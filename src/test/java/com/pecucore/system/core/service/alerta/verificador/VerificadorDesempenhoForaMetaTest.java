@@ -2,6 +2,7 @@ package com.pecucore.system.core.service.alerta.verificador;
 
 import com.pecucore.system.core.extensao.alerta.GatilhoAlerta;
 import com.pecucore.system.core.extensao.alerta.OcorrenciaAlerta;
+import com.pecucore.system.core.extensao.desempenho.DefinicaoIndicador;
 import com.pecucore.system.core.extensao.desempenho.IndicadorDesempenho;
 import com.pecucore.system.core.extensao.desempenho.Meta;
 import com.pecucore.system.core.model.Animal;
@@ -62,8 +63,7 @@ class VerificadorDesempenhoForaMetaTest {
         ReflectionTestUtils.setField(animal, "id", ANIMAL_ID);
         animal.setLote(lote);
 
-        lenient().when(indicadorDesempenho.getNome()).thenReturn("GMD");
-        lenient().when(indicadorDesempenho.getUnidade()).thenReturn("kg/dia");
+        lenient().when(indicadorDesempenho.getDefinicao()).thenReturn(new DefinicaoIndicador("GMD", "kg/dia"));
     }
 
     private void dadosUltimaPesagem(Double indiceDesempenho) {

@@ -142,10 +142,10 @@ public class MedicamentoService {
         medicamento.setValor(valor);
 
         medicamento.setDataFimCarencia(
-                politicaRestricaoSanitaria.calcularFimCarencia(
+                politicaRestricaoSanitaria.calcularPeriodoCarencia(
                         data,
                         carenciaDias
-                )
+                ).fim()
         );
 
         medicamento.setCusto(

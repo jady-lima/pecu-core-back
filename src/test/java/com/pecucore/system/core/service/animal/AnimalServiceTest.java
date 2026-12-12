@@ -7,6 +7,7 @@ import com.pecucore.system.core.exception.ConflitoNegocioException;
 import com.pecucore.system.core.exception.RegraNegocioException;
 import com.pecucore.system.core.extensao.agrupamento.PoliticaAgrupamento;
 import com.pecucore.system.core.extensao.aplicacao.DescricaoAplicacao;
+import com.pecucore.system.core.extensao.aplicacao.IdentidadeAplicacao;
 
 import com.pecucore.system.core.model.Animal;
 import com.pecucore.system.core.model.Lote;
@@ -129,6 +130,8 @@ class AnimalServiceTest {
         @DisplayName("Brinco repetido: cadastro recusado")
         void brincoDuplicado() {
             when(animalRepository.existsByBrinco(BRINCO)).thenReturn(true);
+            when(descricaoAplicacao.getIdentidade())
+                    .thenReturn(new IdentidadeAplicacao("PecuCore", "bovinos de corte", "brinco"));
 
             assertThrows(ConflitoNegocioException.class,
                     () -> animalService.createAnimal(dadosAnimal("F"), usuario));

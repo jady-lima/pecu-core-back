@@ -2,6 +2,7 @@ package com.pecucore.system.core.config;
 
 import com.pecucore.system.core.dto.erro.ErroResponseDTO;
 import com.pecucore.system.core.extensao.aplicacao.DescricaoAplicacao;
+import com.pecucore.system.core.extensao.aplicacao.IdentidadeAplicacao;
 import io.swagger.v3.core.converter.ModelConverters;
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
@@ -44,15 +45,14 @@ public class OpenAPIConfig {
 
     @Bean
     public OpenApiCustomizer descricaoAplicacaoAtiva(DescricaoAplicacao descricaoAplicacao) {
-        return openApi -> openApi.getInfo().setDescription(
-                DESCRICAO_API + " Aplicação ativa: " + descricaoAplicacao.getNomeSistema()
-                        + " (" + descricaoAplicacao.getEspecie() + ")."
-        );
+        IdentidadeAplicacao identidade = descricaoAplicacao.getIdentidade();
+
+        return openApi -> openApi.getInfo().setDescription(DESCRICAO_API + " Aplicação ativa: " + identidade.nomeSistema() + " (" + identidade.especie() + ").");
     }
 
     @Bean
     public OpenApiCustomizer identificadorDoAnimal(DescricaoAplicacao descricaoAplicacao) {
-        String descricao = "Número de identificação do animal (" + descricaoAplicacao.getNomeIdentificador() + ")";
+        String descricao = "Número de identificação do animal (" + descricaoAplicacao.getIdentidade().nomeIdentificador() + ")";
 
         return openApi -> {
             if (openApi.getPaths() != null) {

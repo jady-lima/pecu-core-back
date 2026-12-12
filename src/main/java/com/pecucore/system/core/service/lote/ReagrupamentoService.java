@@ -1,5 +1,6 @@
 package com.pecucore.system.core.service.lote;
 
+import com.pecucore.system.core.extensao.agrupamento.FaseLote;
 import com.pecucore.system.core.extensao.agrupamento.PoliticaAgrupamento;
 import com.pecucore.system.core.model.Animal;
 import com.pecucore.system.core.model.Lote;
@@ -59,14 +60,14 @@ public class ReagrupamentoService {
             ));
     }
 
-    private Optional<String> getFaseSugeridaDiferente(Animal animal) {
+    private Optional<FaseLote> getFaseSugeridaDiferente(Animal animal) {
         return politicaAgrupamento.sugerirFase(animal)
-            .filter(faseSugerida -> !faseSugerida.equals(animal.getLote().getFinalidade()));
+            .filter(faseSugerida -> !faseSugerida.codigo().equals(animal.getLote().getFinalidade()));
     }
 
-    private List<LoteDestino> montarLotesDestino(String fase, List<Lote> lotes, Map<Long, Long> vagasPorLote) {
+    private List<LoteDestino> montarLotesDestino(FaseLote fase, List<Lote> lotes, Map<Long, Long> vagasPorLote) {
         return lotes.stream()
-            .filter(lote -> fase.equals(lote.getFinalidade()))
+            .filter(lote -> fase.codigo().equals(lote.getFinalidade()))
             .map(lote -> new LoteDestino(lote, vagasPorLote.computeIfAbsent(lote.getId(), id -> calcularVagas(lote))))
             .filter(destino -> destino.vagas() > 0)
             .toList();

@@ -21,7 +21,7 @@ public interface PoliticaAgrupamento {
     Optional<Meta> getMetaDaFase(String codigoFase);
 
 
-    Optional<String> sugerirFase(Animal animal);
+    Optional<FaseLote> sugerirFase(Animal animal);
 
     /** Status de saída do rebanho aceitos pela aplicação (nunca ATIVO). */
     Set<StatusAnimal> getSaidasPossiveis();

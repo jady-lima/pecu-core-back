@@ -98,10 +98,10 @@ class AgrupamentoBovinosTest {
         @Test
         @DisplayName("Sugere a fase pela idade: até 8 meses cria, até 18 recria, acima disso corte")
         void sugerePelaIdade() {
-            assertEquals(Optional.of("CRIA"), agrupamento.sugerirFase(animal(8, "RECRIA")));
-            assertEquals(Optional.of("RECRIA"), agrupamento.sugerirFase(animal(9, "CRIA")));
-            assertEquals(Optional.of("RECRIA"), agrupamento.sugerirFase(animal(18, "CRIA")));
-            assertEquals(Optional.of("CORTE"), agrupamento.sugerirFase(animal(19, "RECRIA")));
+            assertEquals(Optional.of("CRIA"), agrupamento.sugerirFase(animal(8, "RECRIA")).map(FaseLote::codigo));
+            assertEquals(Optional.of("RECRIA"), agrupamento.sugerirFase(animal(9, "CRIA")).map(FaseLote::codigo));
+            assertEquals(Optional.of("RECRIA"), agrupamento.sugerirFase(animal(18, "CRIA")).map(FaseLote::codigo));
+            assertEquals(Optional.of("CORTE"), agrupamento.sugerirFase(animal(19, "RECRIA")).map(FaseLote::codigo));
         }
 
         @Test

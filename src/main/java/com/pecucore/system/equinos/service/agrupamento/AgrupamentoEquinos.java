@@ -36,7 +36,7 @@ import java.util.Set;
 public class AgrupamentoEquinos implements PoliticaAgrupamento {
 
     private static final List<FaseLote> FASES = Arrays.stream(FaseEquinos.values())
-            .map(fase -> new FaseLote(fase.name(), fase.getDescricao()))
+            .map(AgrupamentoEquinos::paraFaseLote)
             .toList();
 
     private static final Map<FaseEquinos, Meta> METAS_PADRAO = Map.of(
@@ -68,13 +68,13 @@ public class AgrupamentoEquinos implements PoliticaAgrupamento {
     }
 
     @Override
-    public Optional<String> sugerirFase(Animal animal) {
+    public Optional<FaseLote> sugerirFase(Animal animal) {
         if (!estaEmFasePorIdade(animal)) {
             return Optional.empty();
         }
 
         return animal.getIdadeMeses(LocalDate.now(clock))
-                .map(idadeMeses -> definirFasePorIdade(idadeMeses).name());
+                .map(idadeMeses -> paraFaseLote(definirFasePorIdade(idadeMeses)));
     }
 
     @Override
@@ -97,5 +97,9 @@ public class AgrupamentoEquinos implements PoliticaAgrupamento {
         }
 
         return FaseEquinos.ADULTO;
+    }
+
+    private static FaseLote paraFaseLote(FaseEquinos fase) {
+        return new FaseLote(fase.name(), fase.getDescricao());
     }
 }

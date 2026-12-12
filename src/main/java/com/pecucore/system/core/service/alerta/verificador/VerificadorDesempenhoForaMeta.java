@@ -70,13 +70,13 @@ public class VerificadorDesempenhoForaMeta implements VerificadorAlerta {
     }
 
     private OcorrenciaAlerta criarOcorrencia(Pesagem pesagem, double valor, String posicao, String limite, double valorLimite) {
-        String mensagem = indicadorDesempenho.getNome() + " " + posicao + " da meta: o animal registrou " + formatar(valor)
+        String mensagem = indicadorDesempenho.getDefinicao().nome() + " " + posicao + " da meta: o animal registrou " + formatar(valor)
                 + ", " + posicao + " do " + limite + " de " + formatar(valorLimite) + ".";
 
         return new OcorrenciaAlerta("pesagem:" + pesagem.getId(), mensagem);
     }
 
     private String formatar(double valor) {
-        return FormatadorAlerta.indice(valor, indicadorDesempenho.getUnidade());
+        return FormatadorAlerta.indice(valor, indicadorDesempenho.getDefinicao().unidade());
     }
 }

@@ -22,7 +22,7 @@ import java.util.Set;
 @Component
 public class AgrupamentoBovinos implements PoliticaAgrupamento {
 
-    private static final List<FaseLote> FASES = Arrays.stream(FinalidadeLote.values()).map(finalidade -> new FaseLote(finalidade.name(), finalidade.getDescricao())).toList();
+    private static final List<FaseLote> FASES = Arrays.stream(FinalidadeLote.values()).map(AgrupamentoBovinos::paraFaseLote).toList();
 
     private static final Map<FinalidadeLote, Meta> METAS_PADRAO = Map.of(
             FinalidadeLote.CRIA, Meta.minima(0.6),
@@ -53,13 +53,13 @@ public class AgrupamentoBovinos implements PoliticaAgrupamento {
     }
 
     @Override
-    public Optional<String> sugerirFase(Animal animal) {
+    public Optional<FaseLote> sugerirFase(Animal animal) {
         if (!estaEmFasePorIdade(animal)) {
             return Optional.empty();
         }
 
         return animal.getIdadeMeses(LocalDate.now(clock))
-                .map(idadeMeses -> definirFasePorIdade(idadeMeses).name());
+                .map(idadeMeses -> paraFaseLote(definirFasePorIdade(idadeMeses)));
     }
 
 
@@ -82,5 +82,9 @@ public class AgrupamentoBovinos implements PoliticaAgrupamento {
         }
 
         return FinalidadeLote.CORTE;
+    }
+
+    private static FaseLote paraFaseLote(FinalidadeLote finalidade) {
+        return new FaseLote(finalidade.name(), finalidade.getDescricao());
     }
 }

@@ -1,6 +1,7 @@
 package com.Pecucore.system.ovinos.service.aplicacao;
 
 import com.pecucore.system.core.extensao.aplicacao.DescricaoAplicacao;
+import com.pecucore.system.core.extensao.aplicacao.IdentidadeAplicacao;
 import org.springframework.stereotype.Component;
 
 
@@ -8,22 +9,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class DescricaoAplicacaoOvinos implements DescricaoAplicacao{
 
-    private static final String NOME_SISTEMA = "OvinoCore";
-    private static final String ESPECIE = "ovinos";
-    private static final String NOME_IDENTIFICADOR = "brinco";
+    private static final com.pecucore.system.core.extensao.aplicacao.IdentidadeAplicacao IDENTIDADE =
+            new IdentidadeAplicacao("OvinoCore", "ovinos", "brinco");
 
     @Override
-    public String getNomeSistema() {
-        return NOME_SISTEMA;
-    }
-
-    @Override
-    public String getEspecie() {
-        return ESPECIE;
-    }
-
-    @Override
-    public String getNomeIdentificador() {
-        return NOME_IDENTIFICADOR;
+    public IdentidadeAplicacao getIdentidade() {
+        return IDENTIDADE;
     }
 }
+
+

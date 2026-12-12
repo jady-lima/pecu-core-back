@@ -24,7 +24,7 @@ import java.util.Set;
 
 @Component
 public class AgrupamentoOvinos implements PoliticaAgrupamento {
-    private static final List<FaseLote> FASES = Arrays.stream(com.Pecucore.system.ovinos.model.FinalidadeLoteOvino.values()).map(finalidade -> new FaseLote(finalidade.name(), finalidade.getDescricao())).toList();
+    private static final List<FaseLote> FASES = Arrays.stream(FinalidadeLoteOvino.values()).map(AgrupamentoOvinos::paraFaseLote).toList();
 
     private static final Map<com.Pecucore.system.ovinos.model.FinalidadeLoteOvino, Meta> METAS_PADRAO = Map.of(
             com.Pecucore.system.ovinos.model.FinalidadeLoteOvino.CORDEIRO, Meta.minima(0.15),
@@ -63,7 +63,7 @@ public class AgrupamentoOvinos implements PoliticaAgrupamento {
         }
 
         return animal.getIdadeMeses(LocalDate.now(clock))
-                .map(idadeMeses -> definirFasePorIdade(idadeMeses).name());
+                .map(idadeMeses -> paraFaseLote(definirFasePorIdade(idadeMeses)));
     }
 
 
@@ -86,5 +86,8 @@ public class AgrupamentoOvinos implements PoliticaAgrupamento {
         }
 
         return FinalidadeLoteOvino.TERMINACAO;
+    }
+    private static FaseLote paraFaseLote(com.pecucore.system.bovinos.model.FinalidadeLote finalidade) {
+        return new FaseLote(finalidade.name(), finalidade.getDescricao());
     }
 }

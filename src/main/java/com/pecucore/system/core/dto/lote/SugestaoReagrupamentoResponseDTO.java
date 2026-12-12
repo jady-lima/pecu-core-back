@@ -27,7 +27,7 @@ public record SugestaoReagrupamentoResponseDTO(
             sugestao.animal().getLote().getId(),
             sugestao.animal().getLote().getNumero(),
             sugestao.animal().getLote().getFinalidade(),
-            sugestao.faseSugerida(),
+            sugestao.faseSugerida().codigo(),
             sugestao.lotesDestino().stream()
                     .map(destino -> new LoteDestinoDTO(destino.lote().getId(), destino.lote().getNumero(), destino.vagas()))
                     .toList()

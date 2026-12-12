@@ -97,10 +97,10 @@ public abstract class PoliticaAgrupamentoContrato {
         for (String finalidadeAtual : codigos) {
             for (int meses : IDADES_MESES) {
                 Animal animal = animal(LocalDate.now().minusMonths(meses), lote(finalidadeAtual));
-                Optional<String> sugestao = politica.sugerirFase(animal);
+                Optional<FaseLote> sugestao = politica.sugerirFase(animal);
 
                 assertNotNull(sugestao);
-                sugestao.ifPresent(fase -> assertTrue(codigos.contains(fase),
+                sugestao.ifPresent(fase -> assertTrue(politica.getFases().contains(fase),
                         "Fase sugerida desconhecida: " + fase + " (animal de " + meses + " meses em " + finalidadeAtual + ")"));
             }
         }

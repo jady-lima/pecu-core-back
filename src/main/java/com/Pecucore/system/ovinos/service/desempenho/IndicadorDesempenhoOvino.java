@@ -4,6 +4,7 @@ package com.Pecucore.system.ovinos.service.desempenho;
 import com.pecucore.system.core.extensao.desempenho.EscalaCondicaoCorporal;
 import com.pecucore.system.core.extensao.desempenho.IndicadorDesempenho;
 import com.pecucore.system.core.extensao.desempenho.DefinicaoIndicador;
+import com.pecucore.system.core.extensao.desempenho.ValorIndicador;
 import com.pecucore.system.core.extensao.desempenho.Meta;
 import com.pecucore.system.core.extensao.desempenho.PontuacaoRanking;
 import com.pecucore.system.core.model.Pesagem;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.Optional;
 
 @Component
 public class IndicadorDesempenhoOvino implements IndicadorDesempenho {
@@ -25,7 +27,7 @@ public class IndicadorDesempenhoOvino implements IndicadorDesempenho {
     private CalculadoraVariacaoPeso calculadoraVariacaoPeso;
 
      @Override
-     public String getDefinicao() {
+     public DefinicaoIndicador getDefinicao() {
         return DEFINICAO;
     }
 
@@ -36,16 +38,16 @@ public class IndicadorDesempenhoOvino implements IndicadorDesempenho {
         }
 
         @Override
-        public Double calcular(Pesagem pesagemAnterior, double pesoAtualKg, LocalDate dataAtual) {
+        public Optional<ValorIndicador> calcular(Pesagem pesagemAnterior, double pesoAtualKg, LocalDate dataAtual) {
             return calculadoraVariacaoPeso.calcularPorDia(pesagemAnterior, pesoAtualKg, dataAtual);
             }
 
         @Override
-        public Double calcularHistorico(Pesagem primeiraPesagem, Pesagem ultimaPesagem) {
+        public Optional<ValorIndicador> calcularHistorico(Pesagem primeiraPesagem, Pesagem ultimaPesagem) {
             return calculadoraVariacaoPeso.calcularPorDia(primeiraPesagem, ultimaPesagem);
         }
 
-    @Override
-    public double calcularPontuacaoRanking(double valor, Meta meta) {return new PontuacaoRanking(valor); }
+     @Override
+     public PontuacaoRanking calcularPontuacaoRanking(double valor, Meta meta) {return new PontuacaoRanking(valor); }
 
 }

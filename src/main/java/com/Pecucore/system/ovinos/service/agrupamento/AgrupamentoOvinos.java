@@ -57,7 +57,7 @@ public class AgrupamentoOvinos implements PoliticaAgrupamento {
 
 
     @Override
-    public Optional<String> sugerirFase(Animal animal) {
+    public Optional<FaseLote> sugerirFase(Animal animal) {
         if (!estaEmFasePorIdade(animal)) {
             return Optional.empty();
         }
@@ -87,7 +87,7 @@ public class AgrupamentoOvinos implements PoliticaAgrupamento {
 
         return FinalidadeLoteOvino.TERMINACAO;
     }
-    private static FaseLote paraFaseLote(com.pecucore.system.bovinos.model.FinalidadeLote finalidade) {
+    private static FaseLote paraFaseLote(FinalidadeLoteOvino finalidade) {
         return new FaseLote(finalidade.name(), finalidade.getDescricao());
     }
 }

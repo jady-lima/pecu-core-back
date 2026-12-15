@@ -1,7 +1,7 @@
-package com.Pecucore.system.ovinos.service.agrupamento;
+package com.pecucore.system.ovinos.service.agrupamento;
 
 
-import com.Pecucore.system.ovinos.model.FinalidadeLoteOvino;
+import com.pecucore.system.ovinos.model.FinalidadeLoteOvino;
 import com.pecucore.system.core.extensao.agrupamento.FaseLote;
 import com.pecucore.system.core.extensao.agrupamento.PoliticaAgrupamento;
 import com.pecucore.system.core.extensao.desempenho.Meta;

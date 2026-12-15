@@ -1,4 +1,4 @@
-package com.Pecucore.system.ovinos.service.sanidade;
+package com.pecucore.system.ovinos.service.sanidade;
 
 import com.pecucore.system.core.extensao.sanitario.PeriodoCarencia;
 import com.pecucore.system.core.extensao.sanitario.PoliticaRestricaoSanitaria;

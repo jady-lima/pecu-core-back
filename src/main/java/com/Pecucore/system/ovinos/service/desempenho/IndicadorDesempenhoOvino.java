@@ -1,4 +1,4 @@
-package com.Pecucore.system.ovinos.service.desempenho;
+package com.pecucore.system.ovinos.service.desempenho;
 
 
 import com.pecucore.system.core.extensao.desempenho.EscalaCondicaoCorporal;

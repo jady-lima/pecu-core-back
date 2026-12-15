@@ -1,4 +1,4 @@
-package com.Pecucore.system.ovinos.service.aplicacao;
+package com.pecucore.system.ovinos.service.aplicacao;
 
 import com.pecucore.system.core.extensao.aplicacao.DescricaoAplicacao;
 import com.pecucore.system.core.extensao.aplicacao.IdentidadeAplicacao;

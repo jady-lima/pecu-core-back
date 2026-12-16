@@ -26,10 +26,10 @@ import java.util.Set;
 public class AgrupamentoOvinos implements PoliticaAgrupamento {
     private static final List<FaseLote> FASES = Arrays.stream(FinalidadeLoteOvino.values()).map(AgrupamentoOvinos::paraFaseLote).toList();
 
-    private static final Map<com.Pecucore.system.ovinos.model.FinalidadeLoteOvino, Meta> METAS_PADRAO = Map.of(
-            com.Pecucore.system.ovinos.model.FinalidadeLoteOvino.CORDEIRO, Meta.minima(0.15),
-            com.Pecucore.system.ovinos.model.FinalidadeLoteOvino.RECRIA, Meta.minima(0.12),
-            com.Pecucore.system.ovinos.model.FinalidadeLoteOvino.TERMINACAO, Meta.minima(0.18)
+    private static final Map<com.pecucore.system.ovinos.model.FinalidadeLoteOvino, Meta> METAS_PADRAO = Map.of(
+            com.pecucore.system.ovinos.model.FinalidadeLoteOvino.CORDEIRO, Meta.minima(0.15),
+            com.pecucore.system.ovinos.model.FinalidadeLoteOvino.RECRIA, Meta.minima(0.12),
+            com.pecucore.system.ovinos.model.FinalidadeLoteOvino.TERMINACAO, Meta.minima(0.18)
     );
 
     private static final Set<FinalidadeLoteOvino> FASES_POR_IDADE = EnumSet.of(FinalidadeLoteOvino.CORDEIRO,FinalidadeLoteOvino.RECRIA, FinalidadeLoteOvino.TERMINACAO);

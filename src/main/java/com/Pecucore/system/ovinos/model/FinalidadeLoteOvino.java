@@ -1,4 +1,4 @@
-package com.Pecucore.system.ovinos.model;
+package com.pecucore.system.ovinos.model;
 
 import java.util.Arrays;
 import java.util.Optional;

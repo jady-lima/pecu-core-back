@@ -1,6 +1,5 @@
 package com.pecucore.system.core.extensao;
 
-import com.pecucore.system.core.config.AgroCoreProperties.Aplicacao;
 import org.springframework.beans.factory.annotation.AnnotatedBeanDefinition;
 import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
@@ -43,7 +42,7 @@ public class ValidadorPontosFlexiveis implements BeanFactoryPostProcessor, Envir
         }
 
         if (!problemas.isEmpty()) {
-            Aplicacao aplicacao = CondicaoAplicacaoAgroCore.lerAplicacaoAtiva(environment);
+            String aplicacao = CondicaoAplicacaoAgroCore.lerAplicacaoAtiva(environment);
             throw new PontoFlexivelInvalidoException(aplicacao, problemas);
         }
     }

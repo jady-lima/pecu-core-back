@@ -1,12 +1,10 @@
 package com.pecucore.system;
 
-import com.pecucore.system.core.config.AgroCoreProperties.Aplicacao;
 import com.pecucore.system.core.extensao.AplicacaoAgroCore;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;
-import org.springframework.context.annotation.Import;
 import org.springframework.core.type.filter.AnnotationTypeFilter;
 import org.springframework.util.ClassUtils;
 import org.springframework.mock.env.MockEnvironment;
@@ -16,7 +14,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -32,13 +29,13 @@ import static org.junit.jupiter.api.Assertions.*;
  * Regras de arquitetura do framework AgroCore:
  * - core/ é o núcleo; cada aplicação (bovinos/, equinos/, ...) fica no próprio pacote;
  * - o núcleo não conhece nenhuma aplicação, e as aplicações não se conhecem entre si;
- * - toda aplicação existente é ligada pela propriedade agrocore.aplicacao.
- * Aplicações previstas no enum Aplicacao, mas ainda sem pasta, são ignoradas.
+ * - toda aplicação é ligada pela propriedade agrocore.aplicacao e descoberta sozinha:
+ *   criar uma aplicação não exige mudar o núcleo nem o SystemApplication.
  */
 @DisplayName("Arquitetura: núcleo e aplicações do framework")
 class ArquiteturaPacotesTest {
 
-    private static final Path RAIZ = Path.of("src", "main", "java", "com", "pecucore", "system");
+    private static final Path RAIZ = ModulosAgroCore.RAIZ;
 
     @Test
     @DisplayName("Toda classe fica no núcleo ou no pacote de uma aplicação")
@@ -80,7 +77,7 @@ class ArquiteturaPacotesTest {
     void aplicacoesNaoDependemUmasDasOutras() throws IOException {
         Map<String, Set<String>> dependencias = new TreeMap<>();
 
-        for (String aplicacao : aplicacoesExistentes()) {
+        for (String aplicacao : ModulosAgroCore.pacotesDasAplicacoes()) {
             List<String> outras = ModulosAgroCore.pacotesDasAplicacoes().stream()
                     .filter(outra -> !outra.equals(aplicacao))
                     .toList();
@@ -93,26 +90,29 @@ class ArquiteturaPacotesTest {
     }
 
     @Test
-    @DisplayName("Toda aplicação existente é ligada por agrocore.aplicacao e importada no SystemApplication")
+    @DisplayName("O SystemApplication não conhece nenhuma aplicação: elas são descobertas sozinhas")
+    void systemApplicationNaoReferenciaAplicacoes() throws IOException {
+        String conteudo = Files.readString(RAIZ.resolve("SystemApplication.java"), StandardCharsets.UTF_8);
+        Pattern referencia = Pattern.compile(ModulosAgroCore.BASE.replace(".", "\\.")
+                + "\\.(" + String.join("|", ModulosAgroCore.pacotesDasAplicacoes()) + ")\\.[\\w.*]+");
+        Matcher matcher = referencia.matcher(conteudo);
+        boolean referenciaAplicacao = matcher.find();
+
+        assertFalse(referenciaAplicacao,
+                "O SystemApplication referencia uma aplicação: " + (referenciaAplicacao ? matcher.group() : ""));
+    }
+
+    @Test
+    @DisplayName("Toda aplicação tem exatamente uma configuração ligada por agrocore.aplicacao")
     void todaAplicacaoTemConfiguracaoAtivavel() {
-        List<Class<?>> importadas = Arrays.asList(SystemApplication.class.getAnnotation(Import.class).value());
         List<String> problemas = new ArrayList<>();
 
-        for (Aplicacao aplicacao : Aplicacao.values()) {
-            String pacote = ModulosAgroCore.pacoteDa(aplicacao);
-
-            if (!Files.isDirectory(RAIZ.resolve(pacote))) {
-                continue; // aplicação prevista, ainda não implementada
-            }
-
-            List<Class<?>> configuracoes = configuracoesAtivadasPor(aplicacao);
+        for (String pacote : ModulosAgroCore.pacotesDasAplicacoes()) {
+            List<Class<?>> configuracoes = configuracoesAtivadasPor(pacote);
 
             if (configuracoes.size() != 1) {
-                problemas.add(pacote + ": esperada 1 classe com @AplicacaoAgroCore(" + aplicacao
-                        + "), encontradas " + configuracoes);
-            } else if (!importadas.contains(configuracoes.get(0))) {
-                problemas.add(pacote + ": " + configuracoes.get(0).getSimpleName()
-                        + " não está no @Import do SystemApplication");
+                problemas.add(pacote + ": esperada 1 classe com @AplicacaoAgroCore(\"" + pacote
+                        + "\"), encontradas " + configuracoes);
             }
         }
 
@@ -120,12 +120,6 @@ class ArquiteturaPacotesTest {
     }
 
     // ---------- Auxiliares ----------
-
-    private static List<String> aplicacoesExistentes() {
-        return ModulosAgroCore.pacotesDasAplicacoes().stream()
-                .filter(pacote -> Files.isDirectory(RAIZ.resolve(pacote)))
-                .toList();
-    }
 
     /** Para cada arquivo do pacote de origem, as referências (import ou nome completo) aos pacotes de destino. */
     private static Map<String, Set<String>> referenciasPara(String origem, List<String> destinos) throws IOException {
@@ -155,22 +149,22 @@ class ArquiteturaPacotesTest {
         return encontradas;
     }
 
-    private static List<Class<?>> configuracoesAtivadasPor(Aplicacao aplicacao) {
+    private static List<Class<?>> configuracoesAtivadasPor(String aplicacao) {
         ClassPathScanningCandidateComponentProvider scanner =
                 new ClassPathScanningCandidateComponentProvider(false);
         // O scanner respeita @Conditional: sem agrocore.aplicacao, a CondicaoAplicacaoAgroCore descarta a classe.
         // Simulando a propriedade, o teste também prova que a configuração é ligada por ela.
-        scanner.setEnvironment(new MockEnvironment().withProperty("agrocore.aplicacao", aplicacao.name()));
+        scanner.setEnvironment(new MockEnvironment().withProperty("agrocore.aplicacao", aplicacao));
         scanner.addIncludeFilter(new AnnotationTypeFilter(AplicacaoAgroCore.class));
 
-        String pacote = ModulosAgroCore.BASE + "." + ModulosAgroCore.pacoteDa(aplicacao);
+        String pacote = ModulosAgroCore.BASE + "." + aplicacao;
         List<Class<?>> configuracoes = new ArrayList<>();
 
         for (BeanDefinition definicao : scanner.findCandidateComponents(pacote)) {
             Class<?> classe = ClassUtils.resolveClassName(definicao.getBeanClassName(), null);
             AplicacaoAgroCore anotacao = classe.getAnnotation(AplicacaoAgroCore.class);
 
-            if (anotacao != null && anotacao.value() == aplicacao) {
+            if (anotacao != null && anotacao.value().equals(aplicacao)) {
                 configuracoes.add(classe);
             }
         }

@@ -1,6 +1,5 @@
 package com.pecucore.system.core.extensao;
 
-import com.pecucore.system.core.config.AgroCoreProperties.Aplicacao;
 import org.springframework.context.annotation.Conditional;
 
 import java.lang.annotation.Documented;
@@ -15,5 +14,5 @@ import java.lang.annotation.Target;
 @Conditional(CondicaoAplicacaoAgroCore.class)
 public @interface AplicacaoAgroCore {
 
-    Aplicacao value();
+    String value();
 }

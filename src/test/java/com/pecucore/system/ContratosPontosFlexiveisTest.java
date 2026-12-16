@@ -1,6 +1,5 @@
 package com.pecucore.system;
 
-import com.pecucore.system.core.config.AgroCoreProperties.Aplicacao;
 import com.pecucore.system.core.extensao.PontoFlexivel;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -9,8 +8,6 @@ import org.springframework.context.annotation.ClassPathScanningCandidateComponen
 import org.springframework.core.type.filter.AnnotationTypeFilter;
 import org.springframework.util.ClassUtils;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -24,12 +21,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Garante a cobertura dos contratos:
  * - todo ponto flexível X do núcleo tem a classe de teste XContrato, no mesmo pacote;
- * - toda aplicação existente tem PontosFlexiveis<Aplicacao>Test, com um @Nested para cada contrato.
+ * - toda aplicação tem PontosFlexiveis<Aplicacao>Test, com um @Nested para cada contrato.
  */
 @DisplayName("Arquitetura: todo ponto flexível tem contrato, e toda aplicação o cumpre")
 class ContratosPontosFlexiveisTest {
-
-    private static final Path RAIZ = Path.of("src", "main", "java", "com", "pecucore", "system");
 
     @Test
     @DisplayName("Todo ponto flexível do núcleo tem uma classe de contrato <Interface>Contrato")
@@ -47,13 +42,7 @@ class ContratosPontosFlexiveisTest {
     void todaAplicacaoCumpreTodosOsContratos() {
         List<String> problemas = new ArrayList<>();
 
-        for (Aplicacao aplicacao : Aplicacao.values()) {
-            String pacote = ModulosAgroCore.pacoteDa(aplicacao);
-
-            if (!Files.isDirectory(RAIZ.resolve(pacote))) {
-                continue; // aplicação prevista, ainda não implementada
-            }
-
+        for (String pacote : ModulosAgroCore.pacotesDasAplicacoes()) {
             String nomeTeste = ModulosAgroCore.BASE + "." + pacote + ".PontosFlexiveis" + capitalizar(pacote) + "Test";
             Optional<Class<?>> teste = carregar(nomeTeste);
 

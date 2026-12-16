@@ -1,13 +1,12 @@
 package com.pecucore.system.core.extensao;
 
-import com.pecucore.system.core.config.AgroCoreProperties.Aplicacao;
 import org.springframework.boot.autoconfigure.condition.ConditionOutcome;
 import org.springframework.boot.autoconfigure.condition.SpringBootCondition;
-import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.context.annotation.ConditionContext;
 import org.springframework.core.env.Environment;
 import org.springframework.core.type.AnnotatedTypeMetadata;
 
+import java.util.Locale;
 import java.util.Map;
 
 public class CondicaoAplicacaoAgroCore extends SpringBootCondition {
@@ -17,11 +16,11 @@ public class CondicaoAplicacaoAgroCore extends SpringBootCondition {
     @Override
     public ConditionOutcome getMatchOutcome(ConditionContext context, AnnotatedTypeMetadata metadata) {
         Map<String, Object> atributos = metadata.getAnnotationAttributes(AplicacaoAgroCore.class.getName());
-        Aplicacao esperada = (Aplicacao) atributos.get("value");
+        String esperada = normalizar((String) atributos.get("value"));
 
-        Aplicacao ativa = lerAplicacaoAtiva(context.getEnvironment());
+        String ativa = lerAplicacaoAtiva(context.getEnvironment());
 
-        if (esperada == ativa) {
+        if (esperada.equals(ativa)) {
             return ConditionOutcome.match("Aplicação " + esperada + " ativa em " + PROPRIEDADE);
         }
 
@@ -30,9 +29,12 @@ public class CondicaoAplicacaoAgroCore extends SpringBootCondition {
         );
     }
 
-    static Aplicacao lerAplicacaoAtiva(Environment environment) {
-        return Binder.get(environment)
-                .bind(PROPRIEDADE, Aplicacao.class)
-                .orElse(null);
+    static String lerAplicacaoAtiva(Environment environment) {
+        String valor = environment.getProperty(PROPRIEDADE);
+        return valor != null ? normalizar(valor) : null;
+    }
+
+    private static String normalizar(String aplicacao) {
+        return aplicacao.trim().toLowerCase(Locale.ROOT);
     }
 }

@@ -1,8 +1,9 @@
 package com.pecucore.system.core.dto.aplicacao;
 
-import com.pecucore.system.core.config.AgroCoreProperties.Aplicacao;
 import com.pecucore.system.core.extensao.aplicacao.IdentidadeAplicacao;
 import com.pecucore.system.core.extensao.desempenho.DefinicaoIndicador;
+
+import java.util.Locale;
 
 /**
  * Aplicação ativa do framework, para o front mostrar os nomes certos
@@ -17,9 +18,9 @@ public record AplicacaoResponseDTO(
         String unidadeIndicador
 ) {
 
-    public AplicacaoResponseDTO(Aplicacao aplicacao, IdentidadeAplicacao identidade, DefinicaoIndicador indicador) {
+    public AplicacaoResponseDTO(String aplicacao, IdentidadeAplicacao identidade, DefinicaoIndicador indicador) {
         this(
-                aplicacao.name(),
+                aplicacao.toUpperCase(Locale.ROOT),
                 identidade.nomeSistema(),
                 identidade.especie(),
                 identidade.nomeIdentificador(),

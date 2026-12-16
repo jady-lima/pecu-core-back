@@ -1,16 +1,16 @@
 package com.pecucore.system.core.config;
 
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
+import java.util.Locale;
+
 @Validated
 @ConfigurationProperties(prefix = "agrocore")
-public record AgroCoreProperties(@NotNull Aplicacao aplicacao) {
+public record AgroCoreProperties(@NotBlank String aplicacao) {
 
-    public enum Aplicacao {
-        BOVINOS,
-        OVINOS,
-        EQUINOS
+    public AgroCoreProperties {
+        aplicacao = aplicacao != null ? aplicacao.trim().toLowerCase(Locale.ROOT) : null;
     }
 }

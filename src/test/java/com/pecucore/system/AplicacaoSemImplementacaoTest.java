@@ -1,6 +1,5 @@
 package com.pecucore.system;
 
-import com.pecucore.system.core.config.AgroCoreProperties.Aplicacao;
 import com.pecucore.system.core.extensao.PontoFlexivelInvalidoException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,7 +12,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Uma aplicação prevista no enum, mas sem implementações (ovinos), não pode subir:
+ * Uma aplicação sem implementações (ovinos: não existe pacote), não pode subir:
  * o ValidadorPontosFlexiveis do núcleo barra a inicialização e diz o que falta.
  */
 @DisplayName("Framework: aplicação sem implementações dos pontos flexíveis não sobe")
@@ -37,7 +36,7 @@ class AplicacaoSemImplementacaoTest {
         PontoFlexivelInvalidoException causa = encontrarCausa(erro);
 
         assertNotNull(causa, "Esperava PontoFlexivelInvalidoException, veio: " + erro);
-        assertEquals(Aplicacao.OVINOS, causa.getAplicacao());
+        assertEquals("ovinos", causa.getAplicacao());
         assertEquals(List.of(
                 "nenhuma implementação de DescricaoAplicacao",
                 "nenhuma implementação de IndicadorDesempenho",

@@ -1,6 +1,5 @@
 package com.pecucore.system.core.config;
 
-import com.pecucore.system.core.config.AgroCoreProperties.Aplicacao;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
@@ -13,14 +12,14 @@ class AgroCorePropertiesTest {
 
     @Test
     void deveLerAAplicacaoAtiva() {
-        contexto.withPropertyValues("agrocore.aplicacao=bovinos")
+        contexto.withPropertyValues("agrocore.aplicacao= Bovinos ")
                 .run(ctx -> assertThat(ctx.getBean(AgroCoreProperties.class).aplicacao())
-                        .isEqualTo(Aplicacao.BOVINOS));
+                        .isEqualTo("bovinos"));
     }
 
     @Test
-    void naoDeveSubirComAplicacaoDesconhecida() {
-        contexto.withPropertyValues("agrocore.aplicacao=suinos")
+    void naoDeveSubirComAplicacaoEmBranco() {
+        contexto.withPropertyValues("agrocore.aplicacao= ")
                 .run(ctx -> assertThat(ctx).hasFailed());
     }
 

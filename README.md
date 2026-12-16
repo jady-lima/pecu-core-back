@@ -65,18 +65,20 @@ A meta é uma faixa (mínimo, máximo ou os dois). Ela vem da primeira destas fo
 
 ## Escolher a aplicação
 
-A aplicação é escolhida pela variável `AGROCORE_APLICACAO` no `.env` (propriedade `agrocore.aplicacao`): `bovinos` ou `equinos`. `ovinos` está previsto, mas ainda não tem implementação; com ele, o sistema se recusa a subir.
+A aplicação é escolhida pela variável `AGROCORE_APLICACAO` no `.env` (propriedade `agrocore.aplicacao`): `bovinos` ou `equinos`. Com um valor sem aplicação implementada (por exemplo, `ovinos`), o sistema se recusa a subir e lista os pontos flexíveis que faltam.
 
 Cada aplicação deve usar o **próprio banco**: as tabelas criadas por uma não aceitam as fases da outra.
 
 ## Criar uma nova aplicação
 
-1. Criar o pacote `com.pecucore.system.<especie>` e o valor correspondente em `AgroCoreProperties.Aplicacao`.
-2. Criar a classe de configuração com `@Configuration`, `@AplicacaoAgroCore(Aplicacao.<ESPECIE>)` e `@ComponentScan` do pacote (modelo: `EquinosConfig`), e incluí-la no `@Import` do `SystemApplication`.
+Nenhum arquivo existente é alterado: nem o núcleo (`core/`), nem o `SystemApplication`.
+
+1. Criar o pacote `com.pecucore.system.<especie>`.
+2. Criar nele a classe de configuração com `@Configuration`, `@AplicacaoAgroCore("<especie>")` e `@ComponentScan` do pacote (modelo: `EquinosConfig`). O `SystemApplication` descobre essa classe sozinho: o `FiltroAplicacoesAgroCore` só deixa passar, fora de `core/`, as classes com `@AplicacaoAgroCore`, e só a da aplicação ativa em `agrocore.aplicacao` é carregada.
 3. Implementar os 4 pontos flexíveis.
 4. Criar `src/test/java/com/pecucore/system/<especie>/PontosFlexiveis<Especie>Test.java`, com um `@Nested` estendendo cada `*Contrato`.
 
-Os testes de arquitetura cobram os passos 2 e 4 e impedem que a nova aplicação use código de outra.
+Os testes de arquitetura cobram os passos 2 e 4, garantem que o `SystemApplication` não referencia nenhuma aplicação e impedem que a nova aplicação use código de outra.
 
 ## Fontes dos valores padrão
 
